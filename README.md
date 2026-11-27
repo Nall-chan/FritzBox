@@ -279,6 +279,7 @@ Folgende Instanzen bringen eine eigene Kachel mit (Darstellung je Kachel in der 
 
 - FritzBox Anrufmonitor: Benachrichtigungen können jetzt auch an Kachel-Visualisierungen gehen (Benachrichtigungszentrale und Push-Nachricht).  
 - FritzBox Telefonie: Neue Eigenschaft `Wählhilfe in der Kachel (Rückruf)`.  
+- FritzBox Anrufmonitor und FritzBox Telefonie: Als Instanz für die Rückwärtssuche sind auch die neuen Module `Rückwärtssuche Das Telefonbuch` und `Rückwärtssuche mehrere Anbieter` wählbar (ab Library Rückwärtssuche 1.30).  
 
 **Neue Statusvariablen**
 
