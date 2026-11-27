@@ -93,6 +93,7 @@ class FritzBoxIO extends IPSModuleStrict
                 }
                 break;
             case FM_CHILDADDED:
+                // Nur für den Anrufmonitor: stellt den Client Socket bereit, Details und Edge-Cases siehe CreateCallMonitorCS()
                 if (IPS_GetInstance($Data[0])['ModuleInfo']['ModuleID'] == key(\FritzBox\Services::$Data['callmonitor'])) {
                     $this->CreateCallMonitorCS();
                 }
@@ -107,14 +108,20 @@ class FritzBoxIO extends IPSModuleStrict
     }
 
     /**
-     * Bietet den Client Socket nur an, wenn der Anrufmonitor-Port (1012) der FritzBox erreichbar ist.
+     * Bietet den Client Socket nur an, wenn ein Anrufmonitor an der IO hängt und der
+     * Anrufmonitor-Port (1012) der FritzBox erreichbar ist.
+     * Sonst ein leeres Objekt: Eine leere Liste `moduleIDs` lässt den Instanz-Assistenten mit
+     * „Bitte wählen Sie eine existierende oder neue Schnittstelle aus“ hängen, erst '{}' überspringt
+     * die Auswahl der Schnittstelle.
      *
      * @return string JSON mit den kompatiblen Parent-Modulen
      */
     public function GetCompatibleParents(): string
     {
-        $ModuleIDs = $this->checkCallMonitorPort() ? [\FritzBox\GUID::ClientSocket] : [];
-        return json_encode(['type' => 'connect', 'moduleIDs' => $ModuleIDs]);
+        if (!$this->HasCallMonitorChild() || !$this->checkCallMonitorPort()) {
+            return '{}';
+        }
+        return json_encode(['type' => 'connect', 'moduleIDs' => [\FritzBox\GUID::ClientSocket]]);
     }
 
     public function RequestAction(string $Ident, mixed $Value): void
@@ -314,6 +321,25 @@ class FritzBoxIO extends IPSModuleStrict
         }
     }
 
+    /**
+     * Stellt den Client Socket (Port 1012) bereit, wenn ein Anrufmonitor an diese IO gehängt wird.
+     *
+     * Aufruf über FM_CHILDADDED. Die Nachricht ist nur registriert, solange kein geöffneter
+     * Client Socket vorhanden ist (ApplyChanges/KernelReady), und wird hier wieder abgemeldet.
+     *
+     * Edge-Cases, die die Konsole nicht abdeckt:
+     * - IO ohne Parent: Die IO wurde ohne Anrufmonitor oder bei nicht erreichbarem Port 1012
+     *   angelegt; GetCompatibleParents() lieferte dann '{}', es gibt also keinen Socket.
+     *   Wird danach ein Anrufmonitor angelegt oder umgehängt, fragt die Konsole nicht nach
+     *   der übergeordneten Instanz der IO (erst beim nächsten Übernehmen der IO).
+     *   Deshalb wird der Client Socket hier angelegt und verbunden (Ersatz für RequireParent,
+     *   das es in IPSModuleStrict nicht gibt). Live geprüft 2026-11-27.
+     * - IO mit geschlossenem Client Socket: Die Discovery legt den Socket geschlossen an
+     *   (ohne Anrufmonitor wird Port 1012 nicht gebraucht). Er wird hier konfiguriert und geöffnet.
+     *
+     * Nichts zu tun: Port 1012 nicht erreichbar (Anrufmonitor in der FritzBox aus),
+     * Socket bereits geöffnet oder ein fremdes Modul als Parent (siehe IsCallMonitorSocketOpen()).
+     */
     private function CreateCallMonitorCS()
     {
         if (!$this->checkCallMonitorPort()) {
@@ -322,12 +348,14 @@ class FritzBoxIO extends IPSModuleStrict
         $this->UnregisterMessage($this->InstanceID, FM_CHILDADDED);
         $ParentId = IPS_GetInstance($this->InstanceID)['ConnectionID'];
         if ($ParentId == 0) {
-            $this->RequireParent(\FritzBox\GUID::ClientSocket);
-            $ParentId = IPS_GetInstance($this->InstanceID)['ConnectionID'];
+            // Edge-Case IO ohne Parent (siehe oben): Client Socket anlegen und verbinden
+            $ParentId = IPS_CreateInstance(\FritzBox\GUID::ClientSocket);
+            IPS_ConnectInstance($this->InstanceID, $ParentId);
+            $this->SendDebug('CallMonitor', 'Client Socket created: ' . $ParentId, 0);
         } elseif ($this->IsCallMonitorSocketOpen()) {
             return;
         }
-        // Neu angelegten oder geschlossenen Client Socket (z.B. aus der Discovery) für den Anrufmonitor konfigurieren und öffnen
+        // Neu angelegten oder geschlossenen Client Socket (Edge-Case Discovery) für den Anrufmonitor konfigurieren und öffnen
         if (($ParentId > 1) && (IPS_GetInstance($ParentId)['ModuleInfo']['ModuleID'] == \FritzBox\GUID::ClientSocket)) {
             $Host = parse_url($this->ReadPropertyString(\FritzBox\IO\Property::Host), PHP_URL_HOST);
             IPS_SetProperty($ParentId, \FritzBox\ClientSocket\Property::Host, ($Host ? $Host : ''));
@@ -669,6 +697,21 @@ class FritzBoxIO extends IPSModuleStrict
             return true; // fremder Parent, nicht anfassen
         }
         return (bool) IPS_GetProperty($ParentId, \FritzBox\ClientSocket\Property::Open);
+    }
+
+    /**
+     * Prüft, ob an dieser IO eine Anrufmonitor-Instanz hängt (nur sie benötigt den Client Socket).
+     *
+     * @return bool
+     */
+    private function HasCallMonitorChild(): bool
+    {
+        foreach (IPS_GetInstanceListByModuleID(key(\FritzBox\Services::$Data['callmonitor'])) as $InstanceID) {
+            if (IPS_GetInstance($InstanceID)['ConnectionID'] == $this->InstanceID) {
+                return true;
+            }
+        }
+        return false;
     }
 
     private function checkCallMonitorPort()
