@@ -37,7 +37,7 @@
     const toggle = '<button class="toggle' + (h.disallow ? ' on' : '') + '" style="--sw:var(--error)" data-act="TileDisallow" data-value="' + val(JSON.stringify({ ip: h.ip, value: !h.disallow })) +
       '" title="' + esc(T('Internet access')) + '"><span class="knob"></span><span>' + esc(T(h.disallow ? 'Blocked' : 'Allowed')) + '</span></button>';
     // Klick in die Zeile öffnet/schließt die Details (der Schalter hat Vorrang, data-act wird zuerst ausgewertet)
-    return '<li class="row' + (h.active ? '' : ' off') + (openIp === h.ip ? ' open' : '') + '" data-on="details" data-ip="' + esc(h.ip) + '" style="cursor:pointer"><span class="dot' + (h.active ? ' on' : '') + '"></span>' +
+    return '<li class="row' + (h.active ? '' : ' off') + (openIp === h.ip ? ' open' : '') + '" data-on="details" data-ip="' + esc(h.ip) + '" style="cursor:pointer"><span class="dot' + (h.active ? ' ok' : '') + '"></span>' +
       '<span class="main"><span class="l1">' + esc(h.name) + '</span><span class="l2">' + esc(h.ip) + '</span></span>' +
       '<span class="side">' + toggle + '<button class="btn" data-on="details" data-ip="' + esc(h.ip) + '" title="' + esc(T('Details')) + '">' +
       icon(openIp === h.ip ? 'chevron-up' : 'chevron-down') + '</button></span>' + (openIp === h.ip ? details() : '') + '</li>';

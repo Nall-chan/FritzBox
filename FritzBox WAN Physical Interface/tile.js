@@ -6,6 +6,8 @@
 (function () {
   'use strict';
   const { T, esc } = FB;
+  // Zwei Diagramme brauchen Höhe: darunter nur Kennzeichen und aktuelle Werte (sonst überlappen die Diagramme)
+  FB.miniHeight = 260;
   const mbit = bytes => (bytes * 8 / 1e6);
   const fmt = v => v >= 100 ? v.toFixed(0) : v >= 10 ? v.toFixed(1) : v.toFixed(2);
   // Bezeichnung der Zugänge (Modus der Synchronisationsgruppe), unbekannte Modi unverändert
@@ -26,13 +28,13 @@
       '<polyline points="' + line + '" fill="none" stroke="' + color + '" stroke-width="1.2" vector-effect="non-scaling-stroke"/></svg></div>';
   }
   // Aktuelle Werte je Richtung nach Auswahl der Variablen: Auslastung = Balken (ohne Rate mit Prozent), Rate = Mbit/s
-  function meter(text, bytes, max, show) {
+  function meter(text, short, bytes, max, show) {
     if (!show.rate && !show.load) return '';
     const pct = max > 0 ? Math.min(100, bytes * 100 / max) : 0;
     const bar = show.load ? '<span class="bar"><i style="width:' + pct.toFixed(1) + '%"></i></span>' : '<span style="flex:1"></span>';
     const value = show.rate ? fmt(mbit(bytes)) + ' Mbit/s' : pct.toFixed(1) + ' %';
-    return '<div class="head" style="padding-right:0"><span style="width:70px">' + esc(T(text)) + '</span>' + bar +
-      '<span style="width:90px;text-align:right">' + esc(value) + '</span></div>';
+    return '<div class="head meter"><span class="mlabel" data-short="' + short + '">' + esc(T(text)) + '</span>' + bar +
+      '<span class="mvalue fixed">' + esc(value) + '</span></div>';
   }
 
   FB.render = (d, size) => {
@@ -49,7 +51,7 @@
     const down = g.down || [], up = g.up || [];
     const head = '<div class="head">' + FB.badge(d.accessType) + FB.badge(d.linkStatus) + seg + '</div>';
     const show = Object.assign({ rate: true, load: true, history: true }, d.show || {});
-    const meters = meter('Download', down[0] || 0, g.maxDown, show) + meter('Upload', up[0] || 0, g.maxUp, show);
+    const meters = meter('Download', '↓', down[0] || 0, g.maxDown, show) + meter('Upload', '↑', up[0] || 0, g.maxUp, show);
     if (size === 'mini' || !show.history) return head + meters;
     if (!down.length && !up.length) return head + meters + '<div class="empty">' + esc(T('No data')) + '</div>';
     const rev = a => a.slice().reverse();

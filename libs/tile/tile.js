@@ -94,7 +94,7 @@
     const cur = FB.limit(list, def);
     const opts = [5, 10, 25, 50, 100, 0].filter(n => n === 0 || n < total || n === cur);
     if (total <= 5 && cur !== 0 && cur >= total) return '';
-    return '<label class="muted">' + FB.esc(FB.T('Entries')) + ' <select data-limit="' + FB.esc(list) + '">' +
+    return '<label class="limit muted">' + FB.esc(FB.T('Entries')) + ' <select data-limit="' + FB.esc(list) + '">' +
       opts.map(n => '<option value="' + n + '"' + (n === cur ? ' selected' : '') + '>' + (n === 0 ? FB.esc(FB.T('All')) : n) + '</option>').join('') +
       '</select></label>';
   };

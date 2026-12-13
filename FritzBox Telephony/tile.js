@@ -4,6 +4,8 @@
    „Wählvorgang abbrechen“ beendet nur den Wählvorgang der Wählhilfe, kein verbundenes Gespräch (X_AVM-DE_DialHangup). */
 (function () {
   'use strict';
+  // Kennzeichen, Gruppenkopf und Anrufliste brauchen Platz: unter ca. 4 Spalten Breite nur die Kennzahl (sonst bleibt die Liste leer)
+  FB.miniWidth = 360;
   const { T, esc, icon, val } = FB;
   // Anruftypen laut AVM (Telefonie: Call_*)
   const TYPES = {
@@ -11,9 +13,9 @@
     2: { icon: 'phone-missed', text: 'Missed', filter: 'missed', cls: 'error' },
     3: { icon: 'phone-arrow-up-right', text: 'Outgoing', filter: 'out' },
     7: { icon: 'fax', text: 'Fax', filter: 'in' },
-    9: { icon: 'phone-volume', text: 'Active', filter: 'in', cls: 'accent' },
+    9: { icon: 'phone-volume', text: 'Active', filter: 'in', cls: 'ok' },
     10: { icon: 'phone-slash', text: 'Rejected', filter: 'missed', cls: 'error' },
-    11: { icon: 'phone-volume', text: 'Active', filter: 'out', cls: 'accent' }
+    11: { icon: 'phone-volume', text: 'Active', filter: 'out', cls: 'ok' }
   };
   const FILTERS = [['all', 'All'], ['in', 'Incoming'], ['missed', 'Missed'], ['out', 'Outgoing']];
   let filter = 'all';
@@ -60,8 +62,11 @@
     const dial = d.dial !== false;
     const seg = '<span class="seg">' + FILTERS.map(f => '<button data-on="filter" data-filter="' + f[0] + '"' + (f[0] === filter ? ' class="on"' : '') + '>' +
       esc(T(f[1])) + '</button>').join('') + '</span>';
-    return '<div class="group grow"><div class="ghead"><span>' + esc(T('Call log')) + '</span>' + (size === 'compact' ? '' : seg) + FB.limitSelect('calls', def, all.length) +
-      (dial ? '<button class="btn' + (d.dialing ? ' alarm' : '') + '" data-act="TileHangup"' + (d.dialing ? '' : ' disabled') + ' title="' + esc(T('Cancel dialing')) + '">' + icon('phone-hangup') + '</button>' : '') + '</div>' +
+    const limit = FB.limitSelect('calls', def, all.length);
+    const hangup = dial ? '<button class="btn' + (d.dialing ? ' alarm' : '') + '" data-act="TileHangup"' + (d.dialing ? '' : ' disabled') + ' title="' + esc(T('Cancel dialing')) + '">' + icon('phone-hangup') + '</button>' : '';
+    // wide/full: Auswahl-Chips links, Aktion rechts, „Einträge“ in der zweiten Zeile (tile.css); compact: Überschrift statt Chips
+    const head = size === 'compact' ? '<span>' + esc(T('Call log')) + '</span>' + limit + hangup : seg + hangup + limit;
+    return '<div class="group grow"><div class="ghead">' + head + '</div>' +
       (items.length ? '<ul class="list">' + items.map(c => row(c, size, dial)).join('') + '</ul>' : '<div class="empty">' + esc(T('No calls')) + '</div>') + '</div>';
   }
 

@@ -39,7 +39,7 @@
     let html = '';
     if (d.qrcode) {
       html += '<img src="data:image/png;base64,' + d.qrcode + '" alt="QR" title="' + esc(T('Scan to connect')) +
-        '" style="max-width:100%;max-height:180px;align-self:center;border-radius:8px;background:#fff;padding:6px">';
+        '" style="max-width:100%;max-height:180px;align-self:center;border-radius:8px;background:var(--qr);padding:6px">';
     }
     if (d.password) {
       html += '<div class="head" style="padding-right:0"><span class="muted">' + esc(T('Password')) + '</span><span class="title" style="font-family:monospace">' +

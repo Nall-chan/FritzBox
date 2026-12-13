@@ -13,11 +13,21 @@
   --disabled: var(--disabled-color, color-mix(in srgb, var(--text) 40%, transparent));
   --error: var(--error-color, #e5484d);
   --on-error: var(--on-error-color, #fff);
+  /* Zustandsfarben nach Bedeutung (die Akzentfarbe steht nur für Bedienung: gewählt, an).
+     Die Visu liefert dafür keine Variablen, deshalb feste Standardfarben, nur hier.
+     Fehler bleibt --error der Visu. Im CSS die Rollen-Klassen verwenden (.ok, .warning, .event, .info, .error). */
+  --ok: #19d400;      /* in Ordnung, erreichbar, aktiv, verbunden */
+  --warning: #ffc107; /* Warnung */
+  --event: #ff9800;   /* Ereignis, dringender Hinweis */
+  --info: #2196f3;    /* Hinweis: neue Nachricht, Update verfügbar, Rolle im Mesh */
   --muted: color-mix(in srgb, var(--text) 60%, transparent);
   --surface: color-mix(in srgb, var(--text) 7%, transparent);
   --line: color-mix(in srgb, var(--text) 18%, transparent);
+  --neutral: var(--muted);
   /* Platz für den Maximieren-Pfeil oben rechts (0, wenn die Kachel eine Überschrift hat; tile.js) */
   --corner: 34px;
+  /* Feste Farbe (Ausnahme): Ein QR-Code braucht unabhängig vom Design der Visu einen weißen Rand, sonst ist er nicht lesbar */
+  --qr: #fff;
 }
 html, body { margin: 0; height: 100%; overflow: hidden; background: transparent; }
 body { box-sizing: border-box; padding-top: var(--title-space, 0px); font: 14px/1.35 Poppins, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif; color: var(--text); }
@@ -49,9 +59,19 @@ select option { background: var(--card); color: var(--text); }
 .badge.accent { background: var(--accent); color: var(--on-accent); }
 .badge.error { background: var(--error); color: var(--on-error); }
 .badge.off { color: var(--disabled); }
+/* Zustand nach Rolle: gefüllt, Schrift je nach Helligkeit der Farbe; mit .tint getönt (ruhige Zustände) */
+.ok { --state: var(--ok); --on-state: var(--on-light); }
+.warning { --state: var(--warning); --on-state: var(--on-light); }
+.event { --state: var(--event); --on-state: var(--on-light); }
+.info { --state: var(--info); --on-state: var(--on-dark); }
+.neutral { --state: var(--neutral); --on-state: var(--card); }
+.badge.ok, .badge.warning, .badge.event, .badge.info, .badge.neutral { background: var(--state); color: var(--on-state); }
+.badge.tint { background: color-mix(in srgb, var(--state) 16%, transparent); color: var(--state); }
+/* Statuspunkt: Zustandsfarbe nach Rolle, .on (Akzent) nur für „eingeschaltet“ */
 .dot { width: 9px; height: 9px; border-radius: 50%; flex: none; background: var(--disabled); }
 .dot.on { background: var(--accent); }
-.dot.err { background: var(--error); }
+.dot.ok, .dot.warning, .dot.event, .dot.info, .dot.neutral { background: var(--state); }
+.dot.err, .dot.error { background: var(--error); }
 
 /* Schalter und Schaltflächen */
 .toggle { display: inline-flex; align-items: center; gap: 8px; padding: 4px 10px 4px 4px; border-radius: 999px; background: var(--surface); white-space: nowrap; max-width: 100%; text-align: left; }
@@ -74,7 +94,8 @@ a.btn { color: inherit; text-decoration: none; }
 .tool:hover:not(:disabled) { background: var(--line); }
 .tool.primary { background: var(--accent); color: var(--on-accent); }
 .tool.danger { background: var(--error); color: var(--on-error); }
-.seg { display: inline-flex; border-radius: 999px; background: var(--surface); padding: 3px; gap: 2px; }
+/* Auswahl-Chips: bleiben einzeilig und scrollen seitlich, wenn der Platz nicht reicht */
+.seg { display: inline-flex; border-radius: 999px; background: var(--surface); padding: 3px; gap: 2px; max-width: 100%; overflow-x: auto; scrollbar-width: none; }
 .seg button { padding: 3px 10px; border-radius: 999px; font-size: 12.5px; white-space: nowrap; }
 .seg button.on { background: var(--accent); color: var(--on-accent); }
 .seg button:hover:not(.on) { background: var(--line); }
@@ -84,8 +105,13 @@ a.btn { color: inherit; text-decoration: none; }
 .group.grow { flex: 1; }
 .ghead { display: flex; align-items: center; gap: 8px; padding: 6px 0; font-weight: 500; font-size: 12px; text-transform: uppercase; letter-spacing: .06em; color: var(--muted); flex: none; flex-wrap: wrap; }
 .ghead > span:first-child { flex: 1; }
-/* Umschalter als Überschrift (Netzwerkgeräte: Geräte | Mesh): feste Position links, Rest rechtsbündig */
-.ghead > .seg:first-child { flex: none; margin-right: auto; }
+/* Listen mit Filter und Suche (kachel-design.md): Auswahl-Chips links (mehrere nebeneinander), Suche und Aktionen rechts,
+   „Einträge“ in der zweiten Zeile links. */
+.ghead > .seg, .ghead > .seg:first-child { flex: 0 1 auto; min-width: 0; }
+.ghead > .seg + :not(.seg):not(.limit), .ghead input[type=search] { margin-left: auto; }
+.ghead .limit { order: 9; flex-basis: 100%; }
+/* Kleine Kachel: „Einträge“ bleibt in der Kopfzeile, eine eigene Zeile kostet dort einen Listeneintrag */
+.size-compact .ghead .limit { order: 0; flex-basis: auto; }
 .ghead select { font-size: 12px; text-transform: none; letter-spacing: 0; }
 
 /* Listen (bilden die HTML-Tabellen ab) */
@@ -93,7 +119,8 @@ a.btn { color: inherit; text-decoration: none; }
 /* Einträge nicht stauchen (sonst überlappen aufgeklappte Zeilen in einer Liste mit begrenzter Höhe) */
 .list > * { flex: none; }
 .row { display: flex; align-items: center; gap: 10px; padding: 5px 8px; border-radius: 10px; background: var(--surface); min-height: 38px; }
-.row.new { box-shadow: inset 3px 0 0 var(--accent); }
+.row.new { box-shadow: inset 3px 0 0 var(--info); }
+.row.new.error { box-shadow: inset 3px 0 0 var(--error); }
 .row.off { color: var(--disabled); }
 /* Aufgeklappte Zeile: Details in derselben Karte, unter Name/IP eingerückt (Punkt 9 px + Abstand 10 px) */
 .row.open { flex-wrap: wrap; row-gap: 6px; }
@@ -107,6 +134,7 @@ a.btn { color: inherit; text-decoration: none; }
 .row .side { display: flex; align-items: center; gap: 2px; flex: none; font-size: 12px; color: var(--muted); white-space: nowrap; }
 .row .ico { width: 22px; text-align: center; flex: none; color: var(--muted); }
 .row .ico.accent { color: var(--accent); }
+.row .ico.ok, .row .ico.warning, .row .ico.event, .row .ico.info { color: var(--state); }
 .row .ico.error { color: var(--error); }
 .size-mini .row .l2, .size-compact .row .hide-compact { display: none; }
 .empty { padding: 16px; text-align: center; color: var(--muted); }
@@ -139,3 +167,32 @@ button.bar { height: 8px; padding: 0; }
 .tree details[open] > summary .caret { transform: rotate(90deg); }
 .tree .ifhead { display: flex; align-items: center; gap: 8px; padding: 4px 8px; font-size: 12px; color: var(--muted); font-weight: 500; }
 .scroll { overflow: auto; min-height: 0; flex: 1; }
+
+/* Messwert-Zeile (WAN, DSL): Bezeichnung, Balken, Wert */
+.meter { padding-right: 0; flex-wrap: nowrap; }
+.meter .mlabel { width: 70px; flex: none; }
+.meter .mvalue { text-align: right; white-space: nowrap; }
+.meter .mvalue.fixed { width: 90px; }
+
+/* Sehr kleine Kachel (1 × 1 im feinen Raster, ca. 100 px): alles enger, Untertitel höchstens zweizeilig,
+   Messwert-Zeilen ohne Balken und mit Pfeil statt Bezeichnung; sonst überlappt der Inhalt den Titel der Visu */
+@media (max-width: 130px), (max-height: 130px) {
+  .app { padding: 8px 3px 4px; gap: 2px; }
+  .head { min-height: 0; gap: 3px; padding-right: 0; flex-wrap: nowrap; overflow: hidden; font-size: 11px; }
+  .head > * { min-width: 0; }
+  .kpi { overflow: hidden; gap: 0; }
+  .kpi .big { font-size: 22px; }
+  .kpi .sub { font-size: 10px; letter-spacing: -.2px; line-height: 1.15; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+  .kpi .sub .extra { display: none; }
+  .badge { font-size: 10px; padding: 0 5px; overflow: hidden; }
+  /* In der Kopfzeile nur das letzte Kennzeichen (Zustand), für mehrere reicht die Breite nicht */
+  .head .badge:not(:last-child) { display: none; }
+  .toggle { padding: 2px 6px 2px 2px; gap: 4px; font-size: 11px; }
+  .toggle .knob { width: 26px; height: 16px; }
+  .toggle .knob::after { width: 12px; height: 12px; }
+  .toggle.on .knob::after { left: 12px; }
+  .meter .bar, .meter .mvalue .muted { display: none; }
+  .meter .mlabel { width: auto; font-size: 0; }
+  .meter .mlabel::before { content: attr(data-short); font-size: 11px; }
+  .meter .mvalue, .meter .mvalue.fixed { width: auto; flex: 1; }
+}

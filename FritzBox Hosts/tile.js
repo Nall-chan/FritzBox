@@ -29,7 +29,7 @@
     const name = h.var ? '<button class="l1" data-on="open" data-id="' + h.var + '" title="' + esc(T('Open variable')) + '" style="text-align:left">' + esc(h.name) + '</button>'
       : '<span class="l1">' + esc(h.name) + '</span>';
     return '<li class="row' + (h.active ? '' : ' off') + '">' +
-      '<span class="dot' + (h.active ? ' on' : '') + '"></span>' +
+      '<span class="dot' + (h.active ? ' ok' : '') + '"></span>' +
       '<span class="ico" title="' + esc(h.iface) + '">' + icon(ifaceIcon(h)) + '</span>' +
       '<span class="main">' + name + '<span class="l2">' + l2 + '</span></span>' +
       '<span class="side">' + (h.guest ? '<span class="badge">' + esc(T('Guest')) + '</span>' : '') +
@@ -72,9 +72,9 @@
     const l2 = [n.model !== n.name ? n.model : '', n.ip].filter(x => x).map(esc).join(' · ');
     const speed = link ? [link.rx ? '↓ ' + rate(link.rx) : '', link.tx ? '↑ ' + rate(link.tx) : ''].filter(x => x).join(' ') : '';
     const head = '<div class="row">' + (sub ? '<span class="caret">' + icon('chevron-right') + '</span>' : '') +
-      '<span class="ico' + (role ? ' accent' : '') + '">' + icon(link ? linkIcon(link.type) : 'router') + '</span>' +
+      '<span class="ico' + (role ? ' info' : '') + '">' + icon(link ? linkIcon(link.type) : 'router') + '</span>' +
       '<span class="main"><span class="l1">' + esc(n.name || n.mac || '?') + '</span>' + (l2 ? '<span class="l2">' + l2 + '</span>' : '') + '</span>' +
-      '<span class="side">' + (role ? '<span class="badge accent">' + esc(role) + '</span>' : '') +
+      '<span class="side">' + (role ? '<span class="badge info tint">' + esc(role) + '</span>' : '') +
       (sub && link ? '<span class="badge">' + esc(T('%d devices').replace('%d', count(n))) + '</span>' : '') +
       (speed ? '<span title="' + esc(link.type) + '">' + esc(speed) + '</span>' : '') + '</span></div>';
     if (!sub) return '<li>' + head + '</li>';

@@ -44,14 +44,14 @@
     }
   };
 
-  const state = c => c.status === 'CONNECT' ? { text: 'Connected', icon: 'phone-volume', cls: 'accent' }
+  const state = c => c.status === 'CONNECT' ? { text: 'Connected', icon: 'phone-volume', cls: 'ok' }
     : c.in ? { text: 'Ringing', icon: 'phone-intercom', cls: 'error' } : { text: 'Dialing', icon: 'phone-arrow-up-right', cls: '' };
 
   function row(c, size) {
     const s = state(c);
     const l2 = [c.name ? c.remote : '', c.local ? (c.in ? T('on') : T('via')) + ' ' + c.local : '', size !== 'compact' && c.device ? c.device : '']
       .filter(x => x).map(esc).join(' · ');
-    return '<li class="row' + (c.status === 'RING' ? ' new' : '') + '">' +
+    return '<li class="row' + (c.status === 'RING' ? ' new' + (c.in ? ' error' : '') : '') + '">' +
       '<span class="ico ' + s.cls + '" title="' + esc(T(c.in ? 'Incoming' : 'Outgoing')) + '">' + icon(s.icon) + '</span>' +
       '<span class="main"><span class="l1">' + esc(c.name || c.remote) + (c.found ? ' <span class="muted" title="' + esc(T('Found by reverse search')) + '">' + icon('magnifying-glass') + '</span>' : '') +
       '</span><span class="l2">' + l2 + '</span></span>' +

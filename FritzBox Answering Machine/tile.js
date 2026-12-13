@@ -29,7 +29,7 @@
     const l2 = [m.date, m.name ? m.number : ''].concat(size === 'full' && m.called ? [T('Called number') + ' ' + m.called] : [])
       .filter(x => x).map(esc).join(' · ');
     return '<li class="row' + (m.new ? ' new' : '') + '">' +
-      '<span class="ico' + (m.new ? ' accent' : '') + '" title="' + esc(T(m.new ? 'New' : 'Played')) + '">' + icon(m.new ? 'voicemail' : 'check') + '</span>' +
+      '<span class="ico' + (m.new ? ' info' : '') + '" title="' + esc(T(m.new ? 'New' : 'Played')) + '">' + icon(m.new ? 'voicemail' : 'check') + '</span>' +
       '<span class="main"><span class="l1">' + esc(caller(m)) + '</span><span class="l2">' + l2 + '</span></span>' +
       '<span class="side"><span class="time" data-time="' + m.index + '">' + (playing && player.audio ? clock(player.audio.currentTime) : esc(duration(m.duration))) + '</span>' +
       (m.play ? '<button class="btn" data-on="play" data-index="' + m.index + '" title="' + esc(T('Play')) + '">' + icon(playing && !paused ? 'pause' : 'play') + '</button>' : '') +
@@ -47,13 +47,15 @@
 
   FB.render = (d, size) => {
     const newCount = d.newMessages ? Number(d.newMessages.value) : 0;
-    const kpi = '<div class="kpi' + (newCount > 0 ? ' alert' : '') + '"><div class="big">' + newCount + '</div><div class="sub">' + esc(T('New messages')) +
-      (d.totalMessages ? ' · ' + esc(d.totalMessages.value) + ' ' + esc(T('total')) : '') + '</div></div>';
+    // Farbe aus der Darstellung der Variable (Intervall bzw. Option) geht vor der Zustandsfarbe
+    const color = d.newMessages ? FB.color(d.newMessages.color) : '';
+    const kpi = '<div class="kpi' + (newCount > 0 ? ' alert' : '') + '"><div class="big"' + (color ? ' style="color:' + color + '"' : '') + '>' + newCount + '</div><div class="sub">' + esc(T('New messages')) +
+      (d.totalMessages ? '<span class="extra"> · ' + esc(d.totalMessages.value) + ' ' + esc(T('total')) + '</span>' : '') + '</div></div>';
     if (size === 'mini') {
       return kpi;
     }
     const head = '<div class="head">' + FB.toggle(d.enable, T('Answering machine')) +
-      (size === 'compact' && newCount > 0 ? '<span class="badge accent">' + newCount + ' ' + esc(T('New')) + '</span>' : '') + '</div>';
+      (size === 'compact' && newCount > 0 ? '<span class="badge info"' + (color ? ' style="background:' + color + ';color:' + FB.textOn(d.newMessages.color) + '"' : '') + '>' + newCount + ' ' + esc(T('New')) + '</span>' : '') + '</div>';
     if (size === 'compact') {
       return head + messages(d, size);
     }
