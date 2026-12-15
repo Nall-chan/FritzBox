@@ -250,6 +250,10 @@ Für das Discovery werden Pakete über die Multicast-Adresse `239.255.255.250` a
 
 ### 2. Changelog
 
+**Version 1.01:**  
+
+- FritzBox WAN Physical Interface: `Upstream Max kBitrate` und `Downstream Max kBitrate` zeigen jetzt die nutzbare Rate wie die Übersicht der FritzBox. Bei DSL waren die Werte bisher zu hoch.  
+
 **Version 1.00:**  
 
 > [!IMPORTANT]
@@ -289,7 +293,6 @@ Folgende Instanzen bringen eine eigene Kachel mit (Darstellung je Kachel in der 
 **Geändertes Verhalten**
 
 - FritzBox WAN Physical Interface: neue Variablen Download- und Uploadrate, Auslastung und Summen seit Verbindungsaufbau, Status des Fallback-Zugangs (wenn die FritzBox es unterstützt), je Gruppe abwählbar. Die Kachel zeigt den aktiven Zugang und kann bei mehreren Zugängen umschalten. `Aktualisierungsintervall` gilt wie bisher für Zugangsart, Status und maximale Bitraten, neu `Aktualisierungsintervall Raten und Auslastung` (5 Sekunden, auch für vorhandene Instanzen sofort aktiv). Neue Funktionen `FB_GetAddonInfos` und `FB_GetFallbackProtectionInfo`.  
-- FritzBox WAN Physical Interface: `Upstream Max kBitrate` und `Downstream Max kBitrate` zeigen jetzt die nutzbare Rate wie die Übersicht der FritzBox. Bei DSL waren die Werte bisher zu hoch.  
 - FritzBox WAN Physical Interface und FritzBox WAN Common Interface: `Status der physischen Verbindung` hat jetzt eine Darstellung (Verbunden, Getrennt, Initialisieren, Nicht verfügbar) statt des englischen Rohwerts.  
 - FritzBox Konfigurator: bietet die FritzBox WAN Common Interface (UPnP) nicht mehr an, ihre Werte liefern die WAN Physical Interface und die WAN IP-Verbindung. Vorhandene Instanzen arbeiten weiter und erscheinen im Konfigurator als ungültig.  
 - Alle Module: Umstellung auf IPSModuleStrict. Alle Instanz-Funktionen haben feste Typen für Parameter und Rückgabewerte.  
