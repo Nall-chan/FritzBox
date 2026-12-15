@@ -2,8 +2,15 @@
 
 declare(strict_types=1);
 require_once __DIR__ . '/../libs/FritzBoxBase.php';
+require_once __DIR__ . '/../libs/FritzBoxParentSummary.php';
+
+/**
+ * @property int $SummaryParentID
+ */
 class FritzBoxHomeautomationConfigurator extends FritzBoxModulBase
 {
+    use \FritzBox\ParentSummary;
+
     protected static $ControlUrlArray = [
         '/upnp/control/x_homeauto'
     ];
@@ -15,6 +22,7 @@ class FritzBoxHomeautomationConfigurator extends FritzBoxModulBase
     {
         //Never delete this line!
         parent::Create();
+        $this->SummaryParentID = 0;
     }
 
     public function Destroy(): void
@@ -26,6 +34,19 @@ class FritzBoxHomeautomationConfigurator extends FritzBoxModulBase
     public function ApplyChanges(): void
     {
         parent::ApplyChanges();
+        if (IPS_GetKernelRunlevel() != KR_READY) {
+            return; // KernelReady der Basisklasse ruft ApplyChanges erneut auf
+        }
+        $this->UpdateParentSummary();
+    }
+
+    public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
+    {
+        if (in_array(IPS_GetInstance($this->InstanceID)['InstanceStatus'], [IS_CREATING, IS_DELETING])) {
+            return;
+        }
+        parent::MessageSink($TimeStamp, $SenderID, $Message, $Data);
+        $this->ParentSummaryMessageSink($SenderID, $Message);
     }
 
     public function GetConfigurationForm(): string

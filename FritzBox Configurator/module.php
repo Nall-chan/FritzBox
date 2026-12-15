@@ -4,21 +4,25 @@ declare(strict_types=1);
 eval('declare(strict_types=1);namespace FritzBoxConfigurator {?>' . file_get_contents(__DIR__ . '/../libs/helper/BufferHelper.php') . '}');
 eval('declare(strict_types=1);namespace FritzBoxConfigurator {?>' . file_get_contents(__DIR__ . '/../libs/helper/DebugHelper.php') . '}');
 require_once __DIR__ . '/../libs/FritzBoxModule.php';
+require_once __DIR__ . '/../libs/FritzBoxParentSummary.php';
 
 /**
  * @property int $ParentID
+ * @property int $SummaryParentID
  * @method bool SendDebug(string $Message, mixed $Data, int $Format)
  */
 class FritzBoxConfigurator extends IPSModuleStrict
 {
     use \FritzBoxConfigurator\BufferHelper;
     use \FritzBoxConfigurator\DebugHelper;
+    use \FritzBox\ParentSummary;
 
     public function Create(): void
     {
         //Never delete this line!
         parent::Create();
         $this->ParentID = 0;
+        $this->SummaryParentID = 0;
     }
 
     /**
@@ -41,6 +45,26 @@ class FritzBoxConfigurator extends IPSModuleStrict
         //Never delete this line!
         parent::ApplyChanges();
         $this->SetReceiveDataFilter('.*NOTHINGTORECEIVE.*');
+        $this->RegisterMessage($this->InstanceID, FM_CONNECT);
+        $this->RegisterMessage($this->InstanceID, FM_DISCONNECT);
+        if (IPS_GetKernelRunlevel() != KR_READY) {
+            $this->RegisterMessage(0, IPS_KERNELSTARTED);
+            return;
+        }
+        $this->UpdateParentSummary();
+    }
+
+    public function MessageSink(int $TimeStamp, int $SenderID, int $Message, array $Data): void
+    {
+        if (in_array(IPS_GetInstance($this->InstanceID)['InstanceStatus'], [IS_CREATING, IS_DELETING])) {
+            return;
+        }
+        if ($Message == IPS_KERNELSTARTED) {
+            $this->UnregisterMessage(0, IPS_KERNELSTARTED);
+            $this->UpdateParentSummary();
+            return;
+        }
+        $this->ParentSummaryMessageSink($SenderID, $Message);
     }
 
     public function GetConfigurationForm(): string
