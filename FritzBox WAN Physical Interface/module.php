@@ -11,7 +11,9 @@ require_once __DIR__ . '/../libs/FritzBoxTile.php';
  *
  * Raten und Auslastung kommen aus dem Online-Monitor (`X_AVM-DE_GetOnlineMonitor`), je Synchronisationsgruppe
  * (Zugang, z.B. `sync_cable`, `sync_lan0`). Die FritzBox liefert die letzten 20 Messpunkte in Byte/s, den neuesten zuerst
- * (live bestätigt: erster Messpunkt = aktuelle Rate des IGD-Dienstes, `max_ds` = Layer1-Rate / 8).
+ * (live bestätigt: erster Messpunkt = aktuelle Rate des IGD-Dienstes, `max_ds` = Layer1-Rate / 8 bei Kabel).
+ * Die maximalen Bitraten kommen ebenfalls von dort: Bei DSL weicht die Layer1-Rate aus `GetCommonLinkProperties` von der
+ * nutzbaren Rate ab, die die FritzBox in ihrer Übersicht zeigt (Rückmeldung 7590 AX: 111,8 statt 97 Mbit/s).
  *
  * @property array $TileMonitor Online-Monitor für die Kachel (Gruppen mit Messpunkten, aktive Gruppe)
  * @property bool $FallbackUnsupported Die FritzBox kennt `X_AVM-DE_GetFallbackProtectionInfo` nicht (nicht erneut fragen)
@@ -70,8 +72,9 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
         if (IPS_GetKernelRunlevel() != KR_READY) {
             return;
         }
-        $this->UpdateCommonLinkProperties();
+        // Erst der Online-Monitor, er liefert die maximalen Bitraten
         $this->UpdateOnlineMonitor();
+        $this->UpdateCommonLinkProperties();
         $this->SetTimerInterval(\FritzBox\Base\Timer::RefreshInfo, $this->ReadPropertyInteger(\FritzBox\WANPhysicalInterface\Property::RefreshMonitorInterval) * 1000);
         $this->SetTimerInterval(\FritzBox\WANPhysicalInterface\Timer::RefreshLinkProperties, $this->ReadPropertyInteger(\FritzBox\Base\Property::RefreshInterval) * 1000);
     }
@@ -189,6 +192,10 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
             case \FritzBox\WANPhysicalInterface\Variables::WANAccessType:
                 return $this->SetWANAccessType($Value);
             case \FritzBox\WANPhysicalInterface\Action::RefreshLinkProperties:
+                // Ohne eigenes Intervall des Online-Monitors hier abfragen, sonst bleiben die maximalen Bitraten stehen
+                if ($this->ReadPropertyInteger(\FritzBox\WANPhysicalInterface\Property::RefreshMonitorInterval) == 0) {
+                    $this->ReadOnlineMonitor();
+                }
                 return $this->UpdateCommonLinkProperties();
             case \FritzBox\Base\Action::RefreshInfo:
                 return $this->UpdateOnlineMonitor();
@@ -233,13 +240,30 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
         }
         $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::WANAccessType, 'WAN Access type', (string) $result['NewWANAccessType'], VARIABLETYPE_STRING, 'FB.AccessType', true);
         $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::PhysicalLinkStatus, 'Physical Link Status', (string) $result['NewPhysicalLinkStatus'], VARIABLETYPE_STRING, 'FB.PhysicalLinkStatus');
-        $Downstream = (int) ((int) $result['NewLayer1DownstreamMaxBitRate'] / 1000);
-        $Upstream = (int) ((int) $result['NewLayer1UpstreamMaxBitRate'] / 1000);
-        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::UpstreamMaxBitRate, 'Upstream Max kBitrate', $Upstream, VARIABLETYPE_INTEGER, 'FB.kBit');
-        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::DownstreamMaxBitRate, 'Downstream Max kBitrate', $Downstream, VARIABLETYPE_INTEGER, 'FB.kBit');
+        $this->UpdateMaxBitRates(intdiv((int) $result['NewLayer1DownstreamMaxBitRate'], 1000), intdiv((int) $result['NewLayer1UpstreamMaxBitRate'], 1000));
         $this->UpdateFallbackInfo();
         $this->PushTile();
         return true;
+    }
+
+    /**
+     * Maximale Bitraten des aktiven Zugangs aus dem Online-Monitor (nutzbare Rate). Meldet er keinen Maximalwert,
+     * gilt die übergebene Layer1-Rate; ohne diese (null) behält die Variable ihren Wert.
+     *
+     * @param int|null $Layer1Down Layer1-Rate Download in kBit/s
+     * @param int|null $Layer1Up Layer1-Rate Upload in kBit/s
+     */
+    private function UpdateMaxBitRates(?int $Layer1Down = null, ?int $Layer1Up = null): void
+    {
+        $Groups = $this->TileMonitor['groups'] ?? [];
+        $Up = \FritzBox\OnlineMonitor::MaxKBitRate($Groups, 'maxUp') ?: $Layer1Up;
+        $Down = \FritzBox\OnlineMonitor::MaxKBitRate($Groups, 'maxDown') ?: $Layer1Down;
+        if ($Up !== null) {
+            $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::UpstreamMaxBitRate, 'Upstream Max kBitrate', $Up, VARIABLETYPE_INTEGER, 'FB.kBit');
+        }
+        if ($Down !== null) {
+            $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::DownstreamMaxBitRate, 'Downstream Max kBitrate', $Down, VARIABLETYPE_INTEGER, 'FB.kBit');
+        }
     }
 
     /**
@@ -263,9 +287,9 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
     }
 
     /**
-     * Online-Monitor aller Synchronisationsgruppen: Raten und Auslastung des aktiven Zugangs, Zähler, Kachel.
+     * Liest den Online-Monitor aller Synchronisationsgruppen in `TileMonitor`.
      */
-    private function UpdateOnlineMonitor(): bool
+    private function ReadOnlineMonitor(): bool
     {
         $First = $this->GetOnlineMonitor(0);
         if (!is_array($First)) {
@@ -282,7 +306,20 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
         $Groups = \FritzBox\OnlineMonitor::Groups($Results);
         $Active = \FritzBox\OnlineMonitor::ActiveGroup($Groups);
         $this->TileMonitor = ['groups' => $Groups, 'active' => $Active];
-        $Group = $Groups[$Active] ?? null;
+        return true;
+    }
+
+    /**
+     * Online-Monitor auswerten: maximale Bitraten, Raten und Auslastung des aktiven Zugangs, Zähler, Kachel.
+     */
+    private function UpdateOnlineMonitor(): bool
+    {
+        if (!$this->ReadOnlineMonitor()) {
+            return false;
+        }
+        $this->UpdateMaxBitRates();
+        $Monitor = $this->TileMonitor;
+        $Group = $Monitor['groups'][$Monitor['active']] ?? null;
         if ($Group !== null) {
             $Down = $Group['down'][0] ?? 0;
             $Up = $Group['up'][0] ?? 0;

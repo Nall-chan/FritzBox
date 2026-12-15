@@ -43,6 +43,19 @@ class OnlineMonitorTest extends TestCase
         $this->assertSame(0, OnlineMonitor::ActiveGroup([]));
     }
 
+    public function testMaxKBitRate(): void
+    {
+        $Groups = OnlineMonitor::Groups([
+            $this->group('sync_lan0', 'NETIF', 0, 0, '0,0,0', '0,0,0'),
+            $this->group('sync_cable', 'CABLE', 143750000, 7088750, '149029,3858,3858', '23340,50914,3727')
+        ]);
+        $this->assertSame(1150000, OnlineMonitor::MaxKBitRate($Groups, 'maxDown'));
+        $this->assertSame(56710, OnlineMonitor::MaxKBitRate($Groups, 'maxUp'));
+        // Ohne Maximalwert bzw. ohne Online-Monitor 0 (die Instanz nimmt dann die Layer1-Rate)
+        $this->assertSame(0, OnlineMonitor::MaxKBitRate([$Groups[0]], 'maxDown'));
+        $this->assertSame(0, OnlineMonitor::MaxKBitRate([], 'maxDown'));
+    }
+
     private function group(string $Name, string $Mode, int $MaxDown, int $MaxUp, string $Down, string $Up): array
     {
         return [

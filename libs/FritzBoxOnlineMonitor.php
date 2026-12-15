@@ -54,4 +54,15 @@ class OnlineMonitor
         }
         return max(0, $Active);
     }
+
+    /**
+     * Nutzbare maximale Bitrate des aktiven Zugangs in kBit/s, 0 wenn der Zugang keinen Maximalwert meldet.
+     *
+     * @param array $Groups Ergebnis von Groups()
+     * @param string $Key `maxDown` oder `maxUp`
+     */
+    public static function MaxKBitRate(array $Groups, string $Key): int
+    {
+        return intdiv(($Groups[self::ActiveGroup($Groups)][$Key] ?? 0) * 8, 1000);
+    }
 }

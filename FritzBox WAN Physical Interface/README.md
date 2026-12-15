@@ -63,7 +63,7 @@ Unter 'Instanz hinzufügen' ist das 'FritzBox physikalische WAN-Schnittstelle'-M
 | Eigenschaft                                                      | Name                          | Typ     | Standardwert | Beschreibung                                                                                   |
 | ---------------------------------------------------------------- | ----------------------------- | ------- | ------------ | ---------------------------------------------------------------------------------------------- |
 | Aktualisierungsintervall Zugangsart, Status und max. Bitraten    | RefreshInterval               | integer | 60           | Intervall in Sekunden für Zugangsart, Status, maximale Bitraten und Fallback; `0` = aus         |
-| Aktualisierungsintervall Raten und Auslastung                    | RefreshMonitorInterval        | integer | 5            | Intervall in Sekunden für Raten, Auslastung, Summen und Kachel; `0` = aus                       |
+| Aktualisierungsintervall Raten und Auslastung                    | RefreshMonitorInterval        | integer | 5            | Intervall in Sekunden für Raten, Auslastung, maximale Bitraten, Summen und Kachel; `0` = aus    |
 | Variablen für aktuelle Raten anlegen                             | RateVariables                 | boolean | true         | Variablen `Downloadrate` und `Uploadrate`                                                      |
 | Variablen für Auslastung anlegen                                 | LoadVariables                 | boolean | true         | Variablen `Auslastung Download` und `Auslastung Upload`                                        |
 | Variablen für Summen seit Verbindungsaufbau anlegen              | TotalVariables                | boolean | true         | Variablen `Empfangen seit verbunden` und `Gesendet seit verbunden`                             |
@@ -99,7 +99,8 @@ Die Statusvariablen werden automatisch angelegt. Das Löschen einzelner kann zu 
 | PrimaryAccess        | Primärer Zugang                  | string  |
 | SecondaryAccess      | Sekundärer Zugang                | string  |
 
-**Raten und Auslastung** stammen aus dem Online-Monitor der FritzBox (`FB_GetOnlineMonitor`), jeweils vom aktiven Zugang (Synchronisationsgruppe mit Maximalwert und dem meisten Verkehr). Die Auslastung bezieht sich auf den Maximalwert dieses Zugangs. Meldet der Zugang keinen Maximalwert (z.B. Ethernet ohne eingestellte Rate), behält die Auslastung ihren letzten Wert.
+**Raten und Auslastung** stammen aus dem Online-Monitor der FritzBox (`FB_GetOnlineMonitor`), jeweils vom aktiven Zugang (Synchronisationsgruppe mit Maximalwert und dem meisten Verkehr). Die Auslastung bezieht sich auf den Maximalwert dieses Zugangs. Meldet der Zugang keinen Maximalwert (z.B. Ethernet ohne eingestellte Rate), behält die Auslastung ihren letzten Wert.  
+**Max kBitrate** ist die nutzbare Rate des aktiven Zugangs aus dem Online-Monitor, wie in der Übersicht der FritzBox. Nur wenn der Zugang dort keinen Maximalwert meldet, gilt die Layer1-Rate aus `FB_GetCommonLinkProperties`. Bei DSL liegt die nutzbare Rate etwas unter der Synchronisationsrate der [DSL-Schnittstelle](../FritzBox%20DSL%20Interface/README.md).  
 **Summen** zählen seit dem letzten Verbindungsaufbau (64 Bit). Laut AVM liefert die FritzBox sie nur, wenn „Statusinformationen über UPnP übertragen“ aktiv ist, sonst 0; die Variablen behalten dann ihren letzten Wert.
 **Fallback** fragt die Instanz nur ab, wenn die FritzBox die Funktion kennt (z.B. 5690, 7690; nicht 6690). Sonst werden die Variablen nicht angelegt. *Nicht live getestet.*
 
