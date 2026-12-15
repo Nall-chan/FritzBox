@@ -85,7 +85,7 @@ class FritzBoxHosts extends FritzBoxModulBase
         $Table = $this->ReadPropertyBoolean(\FritzBox\Hosts\Property::HostAsTable);
         $Variable = $this->ReadPropertyBoolean(\FritzBox\Hosts\Property::HostAsVariable);
         if ($Table) {
-            $this->RegisterVariableString(\FritzBox\Hosts\Variables::HostTable, $this->Translate('Network devices'), $this->GetPresentation('~HTMLBox', VARIABLETYPE_STRING), -3);
+            $this->RegisterVariableString(\FritzBox\Hosts\Variables::HostTable, $this->Translate('Network devices'), $this->GetPresentation(\FritzBox\Presentation::HTMLBox, VARIABLETYPE_STRING), -3);
         } else {
             $this->UnregisterVariable(\FritzBox\Hosts\Variables::HostTable);
         }
@@ -234,7 +234,7 @@ class FritzBoxHosts extends FritzBoxModulBase
                 if ($Used) {
                     $VarId = @$this->GetIDForIdent($Ident);
                     // Immer mit Aktion: Darstellung Schalter, Schalten auf An sendet Wake-On-LAN
-                    $this->setIPSVariable($Ident, (string) $xmlItem->HostName, (int) $xmlItem->Active == 1, VARIABLETYPE_BOOLEAN, '~Switch', true);
+                    $this->setIPSVariable($Ident, (string) $xmlItem->HostName, (int) $xmlItem->Active == 1, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
                     if (($VarId != 0) && $Rename && (IPS_GetName($VarId) != (string) $xmlItem->HostName)) {
                         IPS_SetName($VarId, (string) $xmlItem->HostName);
                     }

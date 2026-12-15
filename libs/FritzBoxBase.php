@@ -325,10 +325,10 @@ class FritzBoxModulBase extends IPSModuleStrict
      * @param string $Name        Name der Variable (bereits übersetzt).
      * @param mixed  $Value       Wert.
      * @param int    $Type        Variablentyp.
-     * @param string $Profile     Profilname für die Darstellung.
+     * @param string $Presentation Konstante aus \FritzBox\Presentation.
      * @param bool   $Rename      Eigenschaft der Instanz, ob Variablen automatisch umbenannt werden (wie die Gerätevariable).
      */
-    protected function SetDeviceInfoVariable(bool $Enabled, string $Info, string $DeviceIdent, string $Name, mixed $Value, int $Type, string $Profile = '', bool $Rename = false): void
+    protected function SetDeviceInfoVariable(bool $Enabled, string $Info, string $DeviceIdent, string $Name, mixed $Value, int $Type, string $Presentation = '', bool $Rename = false): void
     {
         $Ident = $Info . '_' . $DeviceIdent;
         if (!$Enabled) {
@@ -337,7 +337,7 @@ class FritzBoxModulBase extends IPSModuleStrict
             }
             return;
         }
-        $this->setIPSVariable($Ident, $Name, $Value, $Type, $Profile);
+        $this->setIPSVariable($Ident, $Name, $Value, $Type, $Presentation);
         if ($Rename) {
             $VarId = $this->GetIDForIdent($Ident);
             if (IPS_GetName($VarId) != $Name) {
@@ -569,11 +569,11 @@ class FritzBoxModulBase extends IPSModuleStrict
     }
 
     /**
-     * Darstellung zum früheren Profilnamen (siehe \FritzBox\Presentation).
+     * Parameter einer Darstellung (Konstanten siehe \FritzBox\Presentation).
      */
-    protected function GetPresentation(string $Profile, int $Type, bool $Action = false): array|string
+    protected function GetPresentation(string $Presentation, int $Type, bool $Action = false): array|string
     {
-        return \FritzBox\Presentation::Get($Profile, $Type, $Action, [$this, 'Translate']);
+        return \FritzBox\Presentation::Get($Presentation, $Type, $Action, [$this, 'Translate']);
     }
 
     /**
@@ -600,9 +600,9 @@ class FritzBoxModulBase extends IPSModuleStrict
         }
     }
 
-    protected function setIPSVariable(string $ident, string $name, mixed $value, int $type, string $profile = '', bool $action = false, int $pos = 0): void
+    protected function setIPSVariable(string $ident, string $name, mixed $value, int $type, string $presentation = '', bool $action = false, int $pos = 0): void
     {
-        $this->MaintainVariable($ident, $this->Translate($name), $type, $this->GetPresentation($profile, $type, $action), $pos, true);
+        $this->MaintainVariable($ident, $this->Translate($name), $type, $this->GetPresentation($presentation, $type, $action), $pos, true);
         if ($action) {
             $this->EnableAction($ident);
         }

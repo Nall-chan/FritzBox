@@ -97,7 +97,7 @@ class FritzBoxWebDavStorage extends FritzBoxModulBase
                 $result['NewEnable'] = $NewEnabled;
             }
         }
-        $this->setIPSVariable(\FritzBox\WebDavStorage\Variables::Enable, 'WebDav client active', (bool) $result['NewEnable'], VARIABLETYPE_BOOLEAN, '~Switch', true);
+        $this->setIPSVariable(\FritzBox\WebDavStorage\Variables::Enable, 'WebDav client active', (bool) $result['NewEnable'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
         return true;
     }
 }

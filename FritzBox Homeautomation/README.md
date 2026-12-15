@@ -104,7 +104,7 @@ Die Statusvariablen werden automatisch angelegt. Das Löschen einzelner kann zu 
 | Present                                                 | Wertanzeige | `DISCONNECTED` = Getrennt, `REGISTRERED` = Registriert, `CONNECTED` = Verbunden, `UNKNOWN` = Unbekannt |
 | MultimeterIsValid, TemperatureIsValid, SwitchIsValid    | Wertanzeige | `INVALID` = Ungültig, `VALID` = Gültig, `UNDEFINED` = Undefiniert |
 | MultimeterPower                                         | Wertanzeige | Suffix ` W`, 1 Nachkommastelle |
-| MultimeterEnergy                                        | Wertanzeige | Suffix ` Wh`, 2 Nachkommastellen |
+| MultimeterEnergy                                        | Wertanzeige | Je nach Wert Wh oder kWh (gespeichert in Wh) |
 | TemperatureCelsius, TemperatureOffset, Hkr…Temperature  | Wertanzeige | Suffix ` °C`, 1 Nachkommastelle |
 | SwitchState                                             | Aufzählung  | `OFF` = Aus, `ON` = Ein, `TOGGLE` = Umschalten |
 | SwitchMode                                              | Wertanzeige | `AUTO` = Automatik, `MANUAL` = Manuell, `UNDEFINED` = Undefiniert |

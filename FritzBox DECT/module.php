@@ -222,7 +222,7 @@ class FritzBoxDECT extends FritzBoxModulBase
             }
             $Ident = 'DECT' . $this->ConvertIdent((string) $Result['NewID']);
             $Name = (string) $Result['NewName'];
-            $this->setIPSVariable($Ident, $Name, (int) $Result['NewActive'] > 0, VARIABLETYPE_BOOLEAN, '~Switch', false);
+            $this->setIPSVariable($Ident, $Name, (int) $Result['NewActive'] > 0, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false);
             $VarId = $this->GetIDForIdent($Ident);
             if ($Rename && ($Name != '') && (IPS_GetName($VarId) != $Name)) {
                 IPS_SetName($VarId, $Name);

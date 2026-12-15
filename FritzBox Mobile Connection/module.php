@@ -123,7 +123,7 @@ class FritzBoxMobileConnection extends FritzBoxModulBase
         if ($Result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\MobileConnection\Variables::Enabled, 'Mobile connection active', (bool) $Result['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch', false, 1);
+        $this->setIPSVariable(\FritzBox\MobileConnection\Variables::Enabled, 'Mobile connection active', (bool) $Result['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, 1);
         $this->setIPSVariable(\FritzBox\MobileConnection\Variables::Status, 'SIM status', (string) $Result['NewStatus'], VARIABLETYPE_STRING, '', false, 2);
 
         // Erweiterte Daten sind optional, Fehler nur im Debug
@@ -133,13 +133,13 @@ class FritzBoxMobileConnection extends FritzBoxModulBase
             return true;
         }
         $this->setIPSVariable(\FritzBox\MobileConnection\Variables::CurrentAccessTechnology, 'Current access technology', (string) $Ex['NewCurrentAccessTechnology'], VARIABLETYPE_STRING, '', false, 3);
-        $this->setIPSVariable(\FritzBox\MobileConnection\Variables::Roaming, 'Roaming', (bool) $Ex['NewRoaming'], VARIABLETYPE_BOOLEAN, '~Switch', false, 4);
+        $this->setIPSVariable(\FritzBox\MobileConnection\Variables::Roaming, 'Roaming', (bool) $Ex['NewRoaming'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, 4);
         // 0 ist kein gültiger RSRP-Wert, sondern 'keine Verbindung': letzten Wert behalten
         if ((int) $Ex['NewSignalRSRP0'] != 0) {
-            $this->setIPSVariable(\FritzBox\MobileConnection\Variables::SignalRSRP0, 'Signal RSRP antenna 1', (int) $Ex['NewSignalRSRP0'], VARIABLETYPE_INTEGER, \FritzBox\MobileConnection\Profile::Dbm, false, 5);
+            $this->setIPSVariable(\FritzBox\MobileConnection\Variables::SignalRSRP0, 'Signal RSRP antenna 1', (int) $Ex['NewSignalRSRP0'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::SignalLevel, false, 5);
         }
         if ((int) $Ex['NewSignalRSRP1'] != 0) {
-            $this->setIPSVariable(\FritzBox\MobileConnection\Variables::SignalRSRP1, 'Signal RSRP antenna 2', (int) $Ex['NewSignalRSRP1'], VARIABLETYPE_INTEGER, \FritzBox\MobileConnection\Profile::Dbm, false, 6);
+            $this->setIPSVariable(\FritzBox\MobileConnection\Variables::SignalRSRP1, 'Signal RSRP antenna 2', (int) $Ex['NewSignalRSRP1'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::SignalLevel, false, 6);
         }
         return true;
     }

@@ -91,7 +91,7 @@ Die Statusvariablen werden automatisch angelegt. Das Löschen einzelner kann zu 
 
 ### Kachel Visualisierung
 
-Die Instanz wird als Kachel in der Darstellung `Liste` angezeigt. Keine der Variablen ist bedienbar.  
+Die Instanz wird als Kachel in der Darstellung `Liste` angezeigt. Verbindungsraten erscheinen je nach Wert in kbit/s, Mbit/s oder Gbit/s. Keine der Variablen ist bedienbar.  
 *Kein Screenshot.*  
 
 ### WebFront Visualisierung

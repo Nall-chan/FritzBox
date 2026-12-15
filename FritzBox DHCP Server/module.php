@@ -190,7 +190,7 @@ class FritzBoxDHCPServer extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\DHCPServer\Variables::DHCPServerEnable, 'DHCP active', (bool) $result['NewDHCPServerEnable'], VARIABLETYPE_BOOLEAN, '~Switch', true, 1);
+        $this->setIPSVariable(\FritzBox\DHCPServer\Variables::DHCPServerEnable, 'DHCP active', (bool) $result['NewDHCPServerEnable'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true, 1);
         $this->setIPSVariable(\FritzBox\DHCPServer\Variables::MinAddress, 'IP-Adresse Start', $result['NewMinAddress'], VARIABLETYPE_STRING, '', true, 2);
         $this->setIPSVariable(\FritzBox\DHCPServer\Variables::MaxAddress, 'IP-Adresse End', $result['NewMaxAddress'], VARIABLETYPE_STRING, '', true, 3);
         $this->setIPSVariable(\FritzBox\DHCPServer\Variables::SubnetMask, 'Subnet Mask', $result['NewSubnetMask'], VARIABLETYPE_STRING, '', true, 4);

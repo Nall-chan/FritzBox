@@ -250,6 +250,13 @@ Für das Discovery werden Pakete über die Multicast-Adresse `239.255.255.250` a
 
 ### 2. Changelog
 
+**Version 1.02:**  
+
+- Bitraten, Datenmengen und Energie wechseln in der Kachel-Visualisierung automatisch die Einheit, z.B. `1,15 Gbit/s` statt `1150000 kBit/s`. Die gespeicherten Werte sind unverändert, Skripte und Archive sind nicht betroffen. Das klassische WebFront rechnet nicht um und zeigt weiterhin die Einheit des gespeicherten Wertes.  
+- Datum und Uhrzeit (z.B. `Letzter Neustart`) zeigen jetzt auch das Jahr.  
+- Auslastung in Prozent mit Leerzeichen vor der Einheit, z.B. `34 %` statt `34%`.  
+- FritzBox WAN Common Interface: Sende- und Empfangsrate zeigen die richtige Einheit `kB/s` statt `kb/s`.  
+
 **Version 1.01:**  
 
 - FritzBox WAN Physical Interface: `Upstream Max kBitrate` und `Downstream Max kBitrate` zeigen jetzt die nutzbare Rate wie die Übersicht der FritzBox. Bei DSL waren die Werte bisher zu hoch.  

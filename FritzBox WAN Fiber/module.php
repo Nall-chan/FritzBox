@@ -99,16 +99,16 @@ class FritzBoxWANFiber extends FritzBoxModulBase
         }
         $this->setIPSVariable(\FritzBox\WANFiber\Variables::FiberMode, 'Fiber mode', (string) $Info['NewFiberMode'], VARIABLETYPE_STRING, '', false, 1);
         // dBm/1000 laut AVM
-        $this->setIPSVariable(\FritzBox\WANFiber\Variables::OpticalSignalLevel, 'Optical signal level', (int) $Info['NewOpticalSignalLevel'] / 1000, VARIABLETYPE_FLOAT, \FritzBox\WANFiber\Profile::Dbm, false, 2);
-        $this->setIPSVariable(\FritzBox\WANFiber\Variables::TransmitOpticalLevel, 'Transmit optical level', (int) $Info['NewTransmitOpticalLevel'] / 1000, VARIABLETYPE_FLOAT, \FritzBox\WANFiber\Profile::Dbm, false, 3);
+        $this->setIPSVariable(\FritzBox\WANFiber\Variables::OpticalSignalLevel, 'Optical signal level', (int) $Info['NewOpticalSignalLevel'] / 1000, VARIABLETYPE_FLOAT, \FritzBox\Presentation::OpticalLevel, false, 2);
+        $this->setIPSVariable(\FritzBox\WANFiber\Variables::TransmitOpticalLevel, 'Transmit optical level', (int) $Info['NewTransmitOpticalLevel'] / 1000, VARIABLETYPE_FLOAT, \FritzBox\Presentation::OpticalLevel, false, 3);
         // Zähler sind optional, Fehler nur im Debug
         $Stats = @$this->GetStatistics();
         if ($Stats === false) {
             $this->SendDebug('GetStatistics', 'not available', 0);
             return true;
         }
-        $this->setIPSVariable(\FritzBox\WANFiber\Variables::ConnectionRateDown, 'Downstream current rate', (int) $Stats['NewConnectionRateDown'], VARIABLETYPE_INTEGER, 'FB.kBit', false, 4);
-        $this->setIPSVariable(\FritzBox\WANFiber\Variables::ConnectionRateUp, 'Upstream current rate', (int) $Stats['NewConnectionRateUp'], VARIABLETYPE_INTEGER, 'FB.kBit', false, 5);
+        $this->setIPSVariable(\FritzBox\WANFiber\Variables::ConnectionRateDown, 'Downstream current rate', (int) $Stats['NewConnectionRateDown'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit, false, 4);
+        $this->setIPSVariable(\FritzBox\WANFiber\Variables::ConnectionRateUp, 'Upstream current rate', (int) $Stats['NewConnectionRateUp'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit, false, 5);
         $this->setIPSVariable(\FritzBox\WANFiber\Variables::PacketErrorsSent, 'Packet errors sent', (int) $Stats['NewPacketErrorsSent'], VARIABLETYPE_INTEGER, '', false, 6);
         $this->setIPSVariable(\FritzBox\WANFiber\Variables::PacketErrorsReceived, 'Packet errors received', (int) $Stats['NewPacketErrorsReceived'], VARIABLETYPE_INTEGER, '', false, 7);
         $this->setIPSVariable(\FritzBox\WANFiber\Variables::Resyncs, 'Resyncs', (int) $Stats['NewResyncs'], VARIABLETYPE_INTEGER, '', false, 8);

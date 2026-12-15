@@ -110,7 +110,7 @@ Die Statusvariablen werden automatisch angelegt. Das Löschen einzelner kann zu 
 
 Ob die Kachel oder die Liste der Variablen erscheint, wird in der Kachel-Visualisierung je Kachel eingestellt. Die Kachel passt sich ihrer Größe an und übernimmt die Farben des Designs der Visualisierung. Die maximierte Kachel benötigt Symcon ab 9.1.  
 
-Die Instanz wird als Kachel in der Darstellung `Liste` angezeigt. Alle Werte werden als Text bzw. Zahl mit Einheit dargestellt. Keine der Variablen ist bedienbar.  
+Die Instanz wird als Kachel in der Darstellung `Liste` angezeigt. Alle Werte werden als Text bzw. Zahl mit Einheit dargestellt, Datenraten je nach Wert in kbit/s, Mbit/s oder Gbit/s. Keine der Variablen ist bedienbar.  
 *Kein Screenshot, da keine DSL-Box zum Testen vorhanden war.*  
 
 ### WebFront Visualisierung

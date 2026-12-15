@@ -197,7 +197,7 @@ class FritzBoxWANPortMapping extends FritzBoxModulBase
             }
 
             // Schaltbar (Aktion und Darstellung Schalter) nur für Regeln auf den Symcon-Host
-            $this->setIPSVariable($Ident, $result['NewPortMappingDescription'], $result['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch', in_array((string) $result['NewInternalClient'], $MyIPs), $i);
+            $this->setIPSVariable($Ident, $result['NewPortMappingDescription'], $result['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, in_array((string) $result['NewInternalClient'], $MyIPs), $i);
         }
         return $ReturnValue;
     }

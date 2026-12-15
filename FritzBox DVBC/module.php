@@ -42,7 +42,7 @@ class FritzBoxDVBC extends FritzBoxModulBase
         $this->TileStationsLoaded = false;
         parent::ApplyChanges();
         $this->RegisterTile();
-        $this->RegisterVariableString(\FritzBox\DVBC\Variables::StationSearchMode, $this->Translate('Station search'), $this->GetPresentation('FB.StartStop', VARIABLETYPE_STRING, true), 0);
+        $this->RegisterVariableString(\FritzBox\DVBC\Variables::StationSearchMode, $this->Translate('Station search'), $this->GetPresentation(\FritzBox\Presentation::StartStop, VARIABLETYPE_STRING, true), 0);
         $this->EnableAction(\FritzBox\DVBC\Variables::StationSearchMode);
         $this->SetTimerInterval(\FritzBox\Base\Timer::RefreshInfo, $this->ReadPropertyInteger(\FritzBox\Base\Property::RefreshInterval) * 1000);
         if (IPS_GetKernelRunlevel() != KR_READY) {
@@ -69,7 +69,7 @@ class FritzBoxDVBC extends FritzBoxModulBase
         if ($Result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\DVBC\Variables::DVBCEnabled, 'DVBC enabled', $State, VARIABLETYPE_BOOLEAN, '~Switch', true);
+        $this->setIPSVariable(\FritzBox\DVBC\Variables::DVBCEnabled, 'DVBC enabled', $State, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
         return true;
     }
 
@@ -81,7 +81,7 @@ class FritzBoxDVBC extends FritzBoxModulBase
         if ($Result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\DVBC\Variables::StationSearchStatus, 'Station search status', (string) $Result, VARIABLETYPE_STRING, 'FB.ActiveInactive');
+        $this->setIPSVariable(\FritzBox\DVBC\Variables::StationSearchStatus, 'Station search status', (string) $Result, VARIABLETYPE_STRING, \FritzBox\Presentation::ActiveInactive);
         return true;
     }
 
@@ -155,9 +155,9 @@ class FritzBoxDVBC extends FritzBoxModulBase
         if (!$this->TileStationsLoaded || (($OldStatus !== false) && ($OldStatus !== (string) $Result['NewStationSearchStatus']))) {
             IPS_RunScriptText('IPS_RequestAction(' . $this->InstanceID . ',\'' . \FritzBox\Tile\Action::Stations . '\',true);');
         }
-        $this->setIPSVariable(\FritzBox\DVBC\Variables::DVBCEnabled, 'DVBC enabled', (int) $Result['NewDVBCEnabled'] > 0, VARIABLETYPE_BOOLEAN, '~Switch', true);
-        $this->setIPSVariable(\FritzBox\DVBC\Variables::StationSearchStatus, 'Station search status', (string) $Result['NewStationSearchStatus'], VARIABLETYPE_STRING, 'FB.ActiveInactive');
-        $this->setIPSVariable(\FritzBox\DVBC\Variables::SearchProgress, 'Search progress', (int) $Result['NewSearchProgress'], VARIABLETYPE_INTEGER, 'FB.Intensity');
+        $this->setIPSVariable(\FritzBox\DVBC\Variables::DVBCEnabled, 'DVBC enabled', (int) $Result['NewDVBCEnabled'] > 0, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
+        $this->setIPSVariable(\FritzBox\DVBC\Variables::StationSearchStatus, 'Station search status', (string) $Result['NewStationSearchStatus'], VARIABLETYPE_STRING, \FritzBox\Presentation::ActiveInactive);
+        $this->setIPSVariable(\FritzBox\DVBC\Variables::SearchProgress, 'Search progress', (int) $Result['NewSearchProgress'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::Percent);
         return true;
     }
 }

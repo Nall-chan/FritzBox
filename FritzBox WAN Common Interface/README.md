@@ -99,10 +99,10 @@ Die Statusvariablen werden automatisch angelegt. Das Löschen einzelner kann zu 
 | Ident                                      | Darstellung | Einstellungen |
 | ------------------------------------------ | ----------- | ------------- |
 | WANAccessType                              | Wertanzeige | `DSL`, `ATA`, `USB-Tethering`, `Cable` = Kabelanschluss, `LTE`, `Serial` = Seriell, `WLAN`, `ISDN`, `IP-Client`, `Fiber` = Glasfaser, `Other` = Anders |
-| UpstreamMaxBitRate, DownstreamMaxBitRate   | Wertanzeige | Suffix ` kBit/s` |
-| KByteSendRate, KByteReceiveRate            | Wertanzeige | Suffix ` kb/s`, 2 Nachkommastellen |
-| LevelReceiveRate, LevelSendRate            | Wertanzeige | Suffix `%`, 2 Nachkommastellen, 0 bis 100 |
-| TotalMBytesSent, TotalMBytesReceived       | Wertanzeige | Suffix ` MB`, 2 Nachkommastellen |
+| UpstreamMaxBitRate, DownstreamMaxBitRate   | Wertanzeige | Je nach Wert kbit/s, Mbit/s oder Gbit/s (gespeichert in kbit/s) |
+| KByteSendRate, KByteReceiveRate            | Wertanzeige | Suffix ` kB/s`, 2 Nachkommastellen |
+| LevelReceiveRate, LevelSendRate            | Wertanzeige | Suffix ` %`, 2 Nachkommastellen, 0 bis 100 |
+| TotalMBytesSent, TotalMBytesReceived       | Wertanzeige | Je nach Wert MB, GB oder TB (gespeichert in MB) |
 | UpnpControlEnabled                         | Schalter    | nicht bedienbar |
 
 `Status der physischen Verbindung` zeigt `Up` = Verbunden (grün), `Down` = Getrennt (rot), `Initializing` = Initialisieren, `Unavailable` = Nicht verfügbar. Die DNS-Server haben keine Darstellung (Text).  

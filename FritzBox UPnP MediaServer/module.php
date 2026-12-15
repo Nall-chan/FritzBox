@@ -83,8 +83,8 @@ class FritzBoxUPnPMediaServer extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\UPnPMediaServer\Variables::Enable, 'UPnP protocol active', (bool) $result['NewEnable'], VARIABLETYPE_BOOLEAN, '~Switch', true);
-        $this->setIPSVariable(\FritzBox\UPnPMediaServer\Variables::UPnPMediaServer, 'UPnP Mediaserver active', (bool) $result['NewUPnPMediaServer'], VARIABLETYPE_BOOLEAN, '~Switch', true);
+        $this->setIPSVariable(\FritzBox\UPnPMediaServer\Variables::Enable, 'UPnP protocol active', (bool) $result['NewEnable'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
+        $this->setIPSVariable(\FritzBox\UPnPMediaServer\Variables::UPnPMediaServer, 'UPnP Mediaserver active', (bool) $result['NewUPnPMediaServer'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
         return true;
     }
 }

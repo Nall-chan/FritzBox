@@ -111,34 +111,34 @@ class FritzBoxHomeautomation extends FritzBoxModulBase
         }
 
         $this->SetSummary((string) $Result['NewProductName'] . ' (' . (string) $Result['NewFirmwareVersion'] . ')');
-        $this->setIPSVariable(\FritzBox\Homeautomation\Variables::Present, 'Present', (string) $Result['NewPresent'], VARIABLETYPE_STRING, 'FB.AHA.Present', false);
+        $this->setIPSVariable(\FritzBox\Homeautomation\Variables::Present, 'Present', (string) $Result['NewPresent'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAPresent, false);
         if ($Result['NewMultimeterIsEnabled'] == 'ENABLED') {
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::MultimeterIsValid, 'Multimeter (valid)', (string) $Result['NewMultimeterIsValid'], VARIABLETYPE_STRING, 'FB.AHA.Valid', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::MultimeterPower, 'Multimeter (Power)', ((int) $Result['NewMultimeterPower'] / 100), VARIABLETYPE_FLOAT, '~Watt', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::MultimeterEnergy, 'Multimeter (Energy)', (int) $Result['NewMultimeterEnergy'], VARIABLETYPE_FLOAT, '~Electricity.Wh', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::MultimeterIsValid, 'Multimeter (valid)', (string) $Result['NewMultimeterIsValid'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAValid, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::MultimeterPower, 'Multimeter (Power)', ((int) $Result['NewMultimeterPower'] / 100), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Power, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::MultimeterEnergy, 'Multimeter (Energy)', (int) $Result['NewMultimeterEnergy'], VARIABLETYPE_FLOAT, \FritzBox\Presentation::Energy, false);
         }
         if ($Result['NewTemperatureIsEnabled'] == 'ENABLED') {
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::TemperatureIsValid, 'Temperature (valid)', (string) $Result['NewTemperatureIsValid'], VARIABLETYPE_STRING, 'FB.AHA.Valid', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::TemperatureCelsius, 'Temperature (Celsius)', ((int) $Result['NewTemperatureCelsius'] / 10), VARIABLETYPE_FLOAT, '~Temperature', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::TemperatureOffset, 'Temperature (Offset)', ((int) $Result['NewTemperatureOffset'] / 10), VARIABLETYPE_FLOAT, '~Temperature', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::TemperatureIsValid, 'Temperature (valid)', (string) $Result['NewTemperatureIsValid'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAValid, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::TemperatureCelsius, 'Temperature (Celsius)', ((int) $Result['NewTemperatureCelsius'] / 10), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Temperature, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::TemperatureOffset, 'Temperature (Offset)', ((int) $Result['NewTemperatureOffset'] / 10), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Temperature, false);
         }
         if ($Result['NewSwitchIsEnabled'] == 'ENABLED') {
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchIsValid, 'Switch (valid)', (string) $Result['NewSwitchIsValid'], VARIABLETYPE_STRING, 'FB.AHA.Valid', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchState, 'Switch (State)', (string) $Result['NewSwitchState'], VARIABLETYPE_STRING, 'FB.AHA.State', true);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchMode, 'Switch (Mode)', (string) $Result['NewSwitchMode'], VARIABLETYPE_STRING, 'FB.AHA.Mode', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchLock, 'Switch (Lock)', (int) $Result['NewSwitchLock'] > 0, VARIABLETYPE_BOOLEAN, '~Switch', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchIsValid, 'Switch (valid)', (string) $Result['NewSwitchIsValid'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAValid, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchState, 'Switch (State)', (string) $Result['NewSwitchState'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAState, true);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchMode, 'Switch (Mode)', (string) $Result['NewSwitchMode'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAMode, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::SwitchLock, 'Switch (Lock)', (int) $Result['NewSwitchLock'] > 0, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false);
         }
         if ($Result['NewHkrIsValid'] == 'ENABLED') {
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrIsTemperature, 'Heating Thermostat (actual temperature)', ((int) $Result['NewHkrIsTemperature'] / 10), VARIABLETYPE_FLOAT, '~Temperature', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrIsTemperature, 'Heating Thermostat (actual temperature)', ((int) $Result['NewHkrIsTemperature'] / 10), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Temperature, false);
 
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrSetTemperature, 'Heating Thermostat (target temperature)', ((int) $Result['NewHkrSetTemperature'] / 10), VARIABLETYPE_FLOAT, '~Temperature', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrSetVentilStatus, 'Heating Thermostat (target valve state)', (string) $Result['NewHkrSetVentilStatus'], VARIABLETYPE_STRING, 'FB.AHA.VentilState', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrSetTemperature, 'Heating Thermostat (target temperature)', ((int) $Result['NewHkrSetTemperature'] / 10), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Temperature, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrSetVentilStatus, 'Heating Thermostat (target valve state)', (string) $Result['NewHkrSetVentilStatus'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAVentilState, false);
 
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrReduceTemperature, 'Heating Thermostat (reduce temperature)', ((int) $Result['NewHkrReduceTemperature'] / 10), VARIABLETYPE_FLOAT, '~Temperature', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrReduceVentilStatus, 'Heating Thermostat (reduce valve state)', (string) $Result['NewHkrReduceVentilStatus'], VARIABLETYPE_STRING, 'FB.AHA.VentilState', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrReduceTemperature, 'Heating Thermostat (reduce temperature)', ((int) $Result['NewHkrReduceTemperature'] / 10), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Temperature, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrReduceVentilStatus, 'Heating Thermostat (reduce valve state)', (string) $Result['NewHkrReduceVentilStatus'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAVentilState, false);
 
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrComfortTemperature, 'Heating Thermostat (comfort temperature)', ((int) $Result['NewHkrComfortTemperature'] / 10), VARIABLETYPE_FLOAT, '~Temperature', false);
-            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrComfortVentilStatus, 'Heating Thermostat (comfort valve state)', (string) $Result['NewHkrComfortVentilStatus'], VARIABLETYPE_STRING, 'FB.AHA.VentilState', false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrComfortTemperature, 'Heating Thermostat (comfort temperature)', ((int) $Result['NewHkrComfortTemperature'] / 10), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Temperature, false);
+            $this->setIPSVariable(\FritzBox\Homeautomation\Variables::HkrComfortVentilStatus, 'Heating Thermostat (comfort valve state)', (string) $Result['NewHkrComfortVentilStatus'], VARIABLETYPE_STRING, \FritzBox\Presentation::AHAVentilState, false);
         }
 
         return true;

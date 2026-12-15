@@ -63,7 +63,7 @@ class FritzBoxFileShare extends FritzBoxModulBase
             return;
         }
         if ($this->ReadPropertyBoolean(\FritzBox\FileShare\Property::SharesAsTable)) {
-            $this->RegisterVariableString(\FritzBox\FileShare\Variables::SharesTable, $this->Translate('File shares'), $this->GetPresentation('~HTMLBox', VARIABLETYPE_STRING), -3);
+            $this->RegisterVariableString(\FritzBox\FileShare\Variables::SharesTable, $this->Translate('File shares'), $this->GetPresentation(\FritzBox\Presentation::HTMLBox, VARIABLETYPE_STRING), -3);
         } else {
             $this->UnregisterVariable(\FritzBox\FileShare\Variables::SharesTable);
         }

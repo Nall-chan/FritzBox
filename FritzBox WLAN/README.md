@@ -129,7 +129,7 @@ Die Namen von Geschwindigkeit und Signalstärke werden beim Anlegen aus dem Name
 | `MAC…`                             | Schalter      | nicht bedienbar   |
 | OffTime                            | Datum/Uhrzeit | Datum und Uhrzeit |
 | HostTable                          | Web-Inhalt    |                   |
-| `Speed_MAC…`                       | Wertanzeige   | Suffix ` MBit/s`  |
+| `Speed_MAC…`                       | Wertanzeige   | Suffix ` Mbit/s`  |
 | `Signal_MAC…`                      | Wertanzeige   | Suffix ` %`, 0 bis 100 |
 
 Die übrigen Variablen haben keine Darstellung (Zahl bzw. Text).  

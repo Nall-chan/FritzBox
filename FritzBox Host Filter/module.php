@@ -165,7 +165,7 @@ class FritzBoxHostFilter extends FritzBoxModulBase
                     continue;
                 }
             }
-            $this->setIPSVariable($Ident, $HostData['Hostname'], $HostData['Disallow'], VARIABLETYPE_BOOLEAN, '~Switch', true);
+            $this->setIPSVariable($Ident, $HostData['Hostname'], $HostData['Disallow'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
             if ($Rename) {
                 $VarId = @$this->GetIDForIdent($Ident);
                 if ($HostData['Hostname'] != IPS_GetName($VarId)) {

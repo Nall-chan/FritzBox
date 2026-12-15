@@ -170,13 +170,13 @@ class FritzBoxWANCommonInterface extends FritzBoxModulBase
             return false;
         }
 
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::PhysicalLinkStatus, 'Physical Link Status', (string) $result['NewPhysicalLinkStatus'], VARIABLETYPE_STRING, 'FB.PhysicalLinkStatus');
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::PhysicalLinkStatus, 'Physical Link Status', (string) $result['NewPhysicalLinkStatus'], VARIABLETYPE_STRING, \FritzBox\Presentation::PhysicalLinkStatus);
         $Downstream = (int) ((int) $result['NewLayer1DownstreamMaxBitRate'] / 1000);
         $Upstream = (int) ((int) $result['NewLayer1UpstreamMaxBitRate'] / 1000);
         $this->WriteAttributeInteger(\FritzBox\WANCommonInterface\Attribute::Upstream, $Upstream);
         $this->WriteAttributeInteger(\FritzBox\WANCommonInterface\Attribute::Downstream, $Downstream);
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::UpstreamMaxBitRate, 'Upstream Max kBitrate', $Upstream, VARIABLETYPE_INTEGER, 'FB.kBit');
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::DownstreamMaxBitRate, 'Downstream Max kBitrate', $Downstream, VARIABLETYPE_INTEGER, 'FB.kBit');
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::UpstreamMaxBitRate, 'Upstream Max kBitrate', $Upstream, VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit);
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::DownstreamMaxBitRate, 'Downstream Max kBitrate', $Downstream, VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit);
         /* todo
         NewX_AVM-DE_DownstreamCurrentUtilization out X_AVM-DE_DownStreamCurrentUtilization
 NewX_AVM-DE_UpstreamCurrentUtilization out X_AVM-DE_UpstreamCurrentUtilization
@@ -192,15 +192,15 @@ NewX_AVM-DE_UpstreamCurrentMaxSpeed out X_AVM-DE_UpstreamCurrentMaxSpeed
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::KByteSendRate, 'Sending rate', $result['NewByteSendRate'] / 1024, VARIABLETYPE_FLOAT, 'FB.kbs');
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::KByteReceiveRate, 'Receive rate', $result['NewByteReceiveRate'] / 1024, VARIABLETYPE_FLOAT, 'FB.kbs');
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::KByteSendRate, 'Sending rate', $result['NewByteSendRate'] / 1024, VARIABLETYPE_FLOAT, \FritzBox\Presentation::KByteRate);
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::KByteReceiveRate, 'Receive rate', $result['NewByteReceiveRate'] / 1024, VARIABLETYPE_FLOAT, \FritzBox\Presentation::KByteRate);
         $Downstream = $this->ReadAttributeInteger(\FritzBox\WANCommonInterface\Attribute::Downstream);
         if ($Downstream > 0) {
-            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::LevelReceiveRate, 'Load download', (100 / ($Downstream / 8) * ($result['NewByteReceiveRate'] / 1024)), VARIABLETYPE_FLOAT, 'FB.Speed');
+            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::LevelReceiveRate, 'Load download', (100 / ($Downstream / 8) * ($result['NewByteReceiveRate'] / 1024)), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Load);
         }
         $Upstream = $this->ReadAttributeInteger(\FritzBox\WANCommonInterface\Attribute::Upstream);
         if ($Upstream > 0) {
-            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::LevelSendRate, 'Load upload', (100 / ($Upstream / 8) * ($result['NewByteSendRate'] / 1024)), VARIABLETYPE_FLOAT, 'FB.Speed');
+            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::LevelSendRate, 'Load upload', (100 / ($Upstream / 8) * ($result['NewByteSendRate'] / 1024)), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Load);
         }
         if (array_key_exists('NewX_AVM_DE_TotalBytesReceived64', $result)) {
             $send = $result['NewX_AVM_DE_TotalBytesSent64'];
@@ -209,11 +209,11 @@ NewX_AVM-DE_UpstreamCurrentMaxSpeed out X_AVM-DE_UpstreamCurrentMaxSpeed
             $send = $result['NewTotalBytesSent'];
             $recv = $result['NewTotalBytesReceived'];
         }
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::TotalMBytesSent, 'Sent since connected', $send / 1024 / 1024, VARIABLETYPE_FLOAT, 'FB.MByte');
-        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::TotalMBytesReceived, 'Received since connected', $recv / 1024 / 1024, VARIABLETYPE_FLOAT, 'FB.MByte');
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::TotalMBytesSent, 'Sent since connected', $send / 1024 / 1024, VARIABLETYPE_FLOAT, \FritzBox\Presentation::DataMB);
+        $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::TotalMBytesReceived, 'Received since connected', $recv / 1024 / 1024, VARIABLETYPE_FLOAT, \FritzBox\Presentation::DataMB);
 
         if (array_key_exists('NewDNSServer1', $result)) {
-            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::UpnpControlEnabled, 'Allow automatic port forwarding via UPnP', $result['NewUpnpControlEnabled'], VARIABLETYPE_BOOLEAN, '~Switch');
+            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::UpnpControlEnabled, 'Allow automatic port forwarding via UPnP', $result['NewUpnpControlEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff);
         }
         if (array_key_exists('NewDNSServer1', $result)) {
             $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::DNSServer1, 'DNS-Server 1', (string) $result['NewDNSServer1'], VARIABLETYPE_STRING);
@@ -222,7 +222,7 @@ NewX_AVM-DE_UpstreamCurrentMaxSpeed out X_AVM-DE_UpstreamCurrentMaxSpeed
             $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::DNSServer2, 'DNS-Server 2', (string) $result['NewDNSServer2'], VARIABLETYPE_STRING);
         }
         if (array_key_exists('NewX_AVM_DE_WANAccessType', $result)) {
-            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::WANAccessType, 'WAN Access type', (string) $result['NewX_AVM_DE_WANAccessType'], VARIABLETYPE_STRING, 'FB.AvmAccessType');
+            $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::WANAccessType, 'WAN Access type', (string) $result['NewX_AVM_DE_WANAccessType'], VARIABLETYPE_STRING, \FritzBox\Presentation::AvmAccessType);
         }
         if (array_key_exists('NewVoipDNSServer1', $result)) {
             $this->setIPSVariable(\FritzBox\WANCommonInterface\Variables::VoipDNSServer1, 'VoIP DNS-Server 1', (string) $result['NewVoipDNSServer1'], VARIABLETYPE_STRING);

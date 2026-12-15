@@ -31,21 +31,62 @@ class PresentationTest extends TestCase
         }
     }
 
-    public function testAllUsedProfilesAreKnown(): void
+    public function testAllUsedPresentationsAreKnown(): void
     {
         $Usages = $this->usages();
         $this->assertNotEmpty($Usages);
-        foreach ($Usages as [$Module, $Profile]) {
-            $this->assertContains($Profile, Presentation::KnownProfiles(), $Module . ' uses unknown profile ' . $Profile);
+        foreach ($Usages as [$Module, $Name]) {
+            $this->assertContains($Name, Presentation::Known(), $Module . ' uses unknown presentation ' . $Name);
+        }
+    }
+
+    /**
+     * Die Module nennen nur Konstanten der Klasse Presentation, keine Profilnamen.
+     */
+    public function testNoProfileNamesInModules(): void
+    {
+        foreach ($this->sourceFiles() as $File) {
+            $this->assertDoesNotMatchRegularExpression('/\'(~[A-Z]|FB\.)[\w.]+\'/', file_get_contents($File), $File);
+        }
+    }
+
+    public function testUnknownPresentationThrows(): void
+    {
+        $this->expectException(InvalidArgumentException::class);
+        Presentation::Get('~Switch', 0, false, fn ($Text) => $Text);
+    }
+
+    /**
+     * Automatische Einheiten: Bereiche lückenlos, und das Suffix der Darstellung bleibt die Einheit des
+     * gespeicherten Wertes (das klassische WebFront rechnet nicht um).
+     */
+    public function testScales(): void
+    {
+        $Cases = [
+            [Presentation::BitRateKbit, 1, ' kbit/s', 1], [Presentation::BitRateMbit, 2, ' Mbit/s', 0],
+            [Presentation::DataMB, 2, ' MB', 0], [Presentation::DataGB, 2, ' GB', 0], [Presentation::Energy, 2, ' Wh', 0]
+        ];
+        foreach ($Cases as [$Name, $Type, $Suffix, $Gap]) {
+            $Result = Presentation::Get($Name, $Type, false, fn ($Text) => $Text);
+            $this->assertSame($Suffix, $Result['SUFFIX'], $Name);
+            $this->assertTrue($Result['INTERVALS_ACTIVE'], $Name);
+            $Intervals = json_decode($Result['INTERVALS'], true);
+            $this->assertSame(0, $Intervals[0]['IntervalMinValue'], $Name);
+            for ($i = 1; $i < count($Intervals); $i++) {
+                $this->assertEquals($Intervals[$i - 1]['IntervalMaxValue'] + $Gap, $Intervals[$i]['IntervalMinValue'], $Name);
+            }
+            foreach ($Intervals as $Interval) {
+                $this->assertSame($Interval['ConversionFactor'] == 1, $Interval['SuffixValue'] === $Suffix, $Name);
+            }
         }
     }
 
     public function testParametersMatchPresentation(): void
     {
-        foreach ($this->usages() as [$Module, $Profile, $Type, $Action]) {
-            $Result = Presentation::Get($Profile, $Type, $Action, fn ($Text) => $Text);
-            $this->assertIsArray($Result, $Profile);
-            $Context = $Module . ' ' . $Profile . ' (type ' . $Type . ')';
+        foreach ($this->usages() as [$Module, $Name, $Type, $Action]) {
+            $Result = Presentation::Get($Name, $Type, $Action, fn ($Text) => $Text);
+            $this->assertIsArray($Result, $Name);
+            $Context = $Module . ' ' . $Name . ' (type ' . $Type . ')';
             $this->assertArrayHasKey($Result['PRESENTATION'], self::$Presentations, $Context);
             $Definition = self::$Presentations[$Result['PRESENTATION']];
             if (count($Definition['variableType']) > 0) {
@@ -57,19 +98,19 @@ class PresentationTest extends TestCase
                     $Allowed = array_merge($Allowed, $GroupParameters);
                 }
             }
-            foreach ($Result as $Name => $Value) {
-                if ($Name === 'PRESENTATION') {
+            foreach ($Result as $Parameter => $Value) {
+                if ($Parameter === 'PRESENTATION') {
                     continue;
                 }
-                $this->assertArrayHasKey($Name, $Allowed, $Context . ': unknown parameter ' . $Name);
-                $this->assertValueType($Allowed[$Name]['type'], $Type, $Value, $Context . ' ' . $Name);
-                if (isset($Allowed[$Name]['parameters'])) {
+                $this->assertArrayHasKey($Parameter, $Allowed, $Context . ': unknown parameter ' . $Parameter);
+                $this->assertValueType($Allowed[$Parameter]['type'], $Type, $Value, $Context . ' ' . $Parameter);
+                if (isset($Allowed[$Parameter]['parameters'])) {
                     $List = json_decode($Value, true);
-                    $this->assertIsArray($List, $Context . ' ' . $Name);
+                    $this->assertIsArray($List, $Context . ' ' . $Parameter);
                     foreach ($List as $Entry) {
                         foreach ($Entry as $Key => $EntryValue) {
-                            $this->assertArrayHasKey($Key, $Allowed[$Name]['parameters'], $Context . ': unknown ' . $Name . ' key ' . $Key);
-                            $this->assertValueType($Allowed[$Name]['parameters'][$Key], $Type, $EntryValue, $Context . ' ' . $Name . '.' . $Key);
+                            $this->assertArrayHasKey($Key, $Allowed[$Parameter]['parameters'], $Context . ': unknown ' . $Parameter . ' key ' . $Key);
+                            $this->assertValueType($Allowed[$Parameter]['parameters'][$Key], $Type, $EntryValue, $Context . ' ' . $Parameter . '.' . $Key);
                         }
                     }
                 }
@@ -80,15 +121,15 @@ class PresentationTest extends TestCase
     public function testCaptionsAreTranslated(): void
     {
         $Missing = [];
-        foreach ($this->usages() as [$Module, $Profile]) {
-            $Captions = Presentation::Captions($Profile);
+        foreach ($this->usages() as [$Module, $Name]) {
+            $Captions = Presentation::Captions($Name);
             if (count($Captions) === 0) {
                 continue;
             }
             $Locale = json_decode(file_get_contents(dirname(__DIR__) . '/' . $Module . '/locale.json'), true)['translations']['de'] ?? [];
             foreach ($Captions as $Caption) {
                 if (!array_key_exists($Caption, $Locale)) {
-                    $Missing[$Module . ': "' . $Caption . '" (' . $Profile . ')'] = true;
+                    $Missing[$Module . ': "' . $Caption . '" (' . $Name . ')'] = true;
                 }
             }
         }
@@ -125,21 +166,21 @@ class PresentationTest extends TestCase
     }
 
     /**
-     * Verwendete Profilnamen je Modul: [Modulordner, Profil, Variablentyp, Aktion].
+     * Verwendete Darstellungen je Modul: [Modulordner, Darstellung, Variablentyp, Aktion].
      *
      * @return array<int, array{0: string, 1: string, 2: int, 3: bool}>
      */
     private function usages(): array
     {
         $Types = ['BOOLEAN' => 0, 'INTEGER' => 1, 'FLOAT' => 2, 'STRING' => 3];
-        $Profile = '(\'(?:~|FB\.)[^\']+\'|\\\\FritzBox\\\\\w+\\\\Profile::\w+)';
+        $Presentation = '(\\\\FritzBox\\\\Presentation::\w+)';
         $Patterns = [
-            // setIPSVariable(ident, name, value, VARIABLETYPE_X, 'Profil'[, action
-            '/setIPSVariable\(.*VARIABLETYPE_(\w+), ' . $Profile . '(?:, (true|false))?/',
-            // GetPresentation('Profil', VARIABLETYPE_X[, true
-            '/GetPresentation\(' . $Profile . ', VARIABLETYPE_(\w+)(?:, (true|false))?/',
-            // SetDeviceInfoVariable(enabled, info, ident, name, value, VARIABLETYPE_X, 'Profil'
-            '/SetDeviceInfoVariable\(.*VARIABLETYPE_(\w+), ' . $Profile . '/'
+            // setIPSVariable(ident, name, value, VARIABLETYPE_X, Presentation::X[, action
+            '/setIPSVariable\(.*VARIABLETYPE_(\w+), ' . $Presentation . '(?:, (true|false))?/',
+            // GetPresentation(Presentation::X, VARIABLETYPE_X[, true
+            '/GetPresentation\(' . $Presentation . ', VARIABLETYPE_(\w+)(?:, (true|false))?/',
+            // SetDeviceInfoVariable(enabled, info, ident, name, value, VARIABLETYPE_X, Presentation::X
+            '/SetDeviceInfoVariable\(.*VARIABLETYPE_(\w+), ' . $Presentation . '/'
         ];
         $Result = [];
         foreach (glob(dirname(__DIR__) . '/*/module.php') as $File) {
@@ -154,7 +195,7 @@ class PresentationTest extends TestCase
                     } else {
                         [$Type, $Name, $Action] = [$M[1], $M[2], $M[3] ?? 'false'];
                     }
-                    $Name = $Name[0] === '\'' ? trim($Name, '\'') : constant(ltrim($Name, '\\'));
+                    $Name = constant(ltrim($Name, '\\'));
                     $Result[] = [$Module, $Name, $Types[$Type], $Action === 'true'];
                 }
             }

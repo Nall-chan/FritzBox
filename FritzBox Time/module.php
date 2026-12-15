@@ -85,7 +85,7 @@ class FritzBoxTime extends FritzBoxModulBase
             return false;
         }
         $VarTime = new DateTime((string) $result['NewCurrentLocalTime']);
-        $this->setIPSVariable(\FritzBox\Time\Variables::CurrentLocalTime, 'Current system clock', $VarTime->getTimestamp(), VARIABLETYPE_INTEGER, '~UnixTimestamp');
+        $this->setIPSVariable(\FritzBox\Time\Variables::CurrentLocalTime, 'Current system clock', $VarTime->getTimestamp(), VARIABLETYPE_INTEGER, \FritzBox\Presentation::Timestamp);
         $this->setIPSVariable(\FritzBox\Time\Variables::NTPServer, 'NTP-Server 1', $result['NewNTPServer1'], VARIABLETYPE_STRING, '', true);
         $this->setIPSVariable(\FritzBox\Time\Variables::NTPServer2, 'NTP-Server 2', $result['NewNTPServer2'], VARIABLETYPE_STRING, '', true);
         return true;

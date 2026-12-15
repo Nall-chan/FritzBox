@@ -158,8 +158,8 @@ class FritzBoxMyFritz extends FritzBoxModulBase
         if ($result == false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\MyFritz\Variables::Enabled, 'MyFritz enabled', (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch', false, -5);
-        $this->setIPSVariable(\FritzBox\MyFritz\Variables::DeviceRegistered, 'FritzBox registered', (bool) $result['NewDeviceRegistered'], VARIABLETYPE_BOOLEAN, '~Switch', false, -4);
+        $this->setIPSVariable(\FritzBox\MyFritz\Variables::Enabled, 'MyFritz enabled', (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, -5);
+        $this->setIPSVariable(\FritzBox\MyFritz\Variables::DeviceRegistered, 'FritzBox registered', (bool) $result['NewDeviceRegistered'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, -4);
         $this->setIPSVariable(\FritzBox\MyFritz\Variables::DynDNSName, 'MyFritz address', (string) $result['NewDynDNSName'], VARIABLETYPE_STRING, '', false, -3);
         $this->setIPSVariable(\FritzBox\MyFritz\Variables::DynDNSURL, 'FritzBox URL', (string) $result['NewDynDNSName'] . ':' . (string) $result['NewPort'], VARIABLETYPE_STRING, '', false, -2);
         $result = $this->UpdateService();
@@ -193,7 +193,7 @@ class FritzBoxMyFritz extends FritzBoxModulBase
                 $SaveIndex = $i;
             } else {
                 // Schaltbar (Aktion und Darstellung Schalter) nur für Dienste auf dem Symcon-Host
-                $this->setIPSVariable($Ident, (string) $result['NewName'], (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch', in_array((string) $result['NewIPv4Addresses'], $MyIPs), $i);
+                $this->setIPSVariable($Ident, (string) $result['NewName'], (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, in_array((string) $result['NewIPv4Addresses'], $MyIPs), $i);
             }
         }
         $this->ServiceIdents = $MyIdents;
@@ -224,7 +224,7 @@ class FritzBoxMyFritz extends FritzBoxModulBase
                 $SaveResult['NewEnabled'] = $NewEnabled;
             }
             $Ident = $this->ConvertIdent((string) $SaveResult['NewName']);
-            $this->setIPSVariable($Ident, (string) $SaveResult['NewName'], (bool) $SaveResult['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch');
+            $this->setIPSVariable($Ident, (string) $SaveResult['NewName'], (bool) $SaveResult['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff);
         }
         return true;
     }

@@ -92,10 +92,10 @@ class FritzBoxDeviceInfo extends FritzBoxModulBase
         $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::Model, 'Model', (string) $result['NewModelName'], VARIABLETYPE_STRING);
         $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::SerialNumber, 'SerialNumber', (string) $result['NewSerialNumber'], VARIABLETYPE_STRING);
         $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::SoftwareVersion, 'Software-Version', (string) $result['NewSoftwareVersion'], VARIABLETYPE_STRING);
-        $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::LastReboot, 'Last reboot', time() - (int) $result['NewUpTime'], VARIABLETYPE_INTEGER, '~UnixTimestamp');
+        $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::LastReboot, 'Last reboot', time() - (int) $result['NewUpTime'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::Timestamp);
         $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::RunTimeRAW, 'Runtime (seconds)', (int) $result['NewUpTime'], VARIABLETYPE_INTEGER);
         $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::Runtime, 'Runtime', $this->ConvertRunTime((int) $result['NewUpTime']), VARIABLETYPE_STRING);
-        $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::DeviceLog, 'Last events', (string) $result['NewDeviceLog'], VARIABLETYPE_STRING, '~TextBox');
+        $this->setIPSVariable(\FritzBox\DeviceInfo\Variables::DeviceLog, 'Last events', (string) $result['NewDeviceLog'], VARIABLETYPE_STRING, \FritzBox\Presentation::TextBox);
         return true;
     }
 }

@@ -145,15 +145,15 @@ class FritzBoxDSLInterface extends FritzBoxModulBase
             return false;
         }
         $this->setIPSVariable(\FritzBox\DSLInterface\Variables::Status, 'DSL Status', (string) $Result['NewStatus'], VARIABLETYPE_STRING, '', false, 1);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamCurrRate, 'Downstream current rate', (int) $Result['NewDownstreamCurrRate'], VARIABLETYPE_INTEGER, 'FB.kBit', false, 2);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamCurrRate, 'Upstream current rate', (int) $Result['NewUpstreamCurrRate'], VARIABLETYPE_INTEGER, 'FB.kBit', false, 3);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamMaxRate, 'Downstream max rate', (int) $Result['NewDownstreamMaxRate'], VARIABLETYPE_INTEGER, 'FB.kBit', false, 4);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamMaxRate, 'Upstream max rate', (int) $Result['NewUpstreamMaxRate'], VARIABLETYPE_INTEGER, 'FB.kBit', false, 5);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamCurrRate, 'Downstream current rate', (int) $Result['NewDownstreamCurrRate'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit, false, 2);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamCurrRate, 'Upstream current rate', (int) $Result['NewUpstreamCurrRate'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit, false, 3);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamMaxRate, 'Downstream max rate', (int) $Result['NewDownstreamMaxRate'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit, false, 4);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamMaxRate, 'Upstream max rate', (int) $Result['NewUpstreamMaxRate'], VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit, false, 5);
         // 0,1 dB laut TR-064
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamNoiseMargin, 'Downstream noise margin', (int) $Result['NewDownstreamNoiseMargin'] / 10, VARIABLETYPE_FLOAT, 'FB.dB', false, 6);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamNoiseMargin, 'Upstream noise margin', (int) $Result['NewUpstreamNoiseMargin'] / 10, VARIABLETYPE_FLOAT, 'FB.dB', false, 7);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamAttenuation, 'Downstream attenuation', (int) $Result['NewDownstreamAttenuation'] / 10, VARIABLETYPE_FLOAT, 'FB.dB', false, 8);
-        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamAttenuation, 'Upstream attenuation', (int) $Result['NewUpstreamAttenuation'] / 10, VARIABLETYPE_FLOAT, 'FB.dB', false, 9);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamNoiseMargin, 'Downstream noise margin', (int) $Result['NewDownstreamNoiseMargin'] / 10, VARIABLETYPE_FLOAT, \FritzBox\Presentation::Decibel, false, 6);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamNoiseMargin, 'Upstream noise margin', (int) $Result['NewUpstreamNoiseMargin'] / 10, VARIABLETYPE_FLOAT, \FritzBox\Presentation::Decibel, false, 7);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::DownstreamAttenuation, 'Downstream attenuation', (int) $Result['NewDownstreamAttenuation'] / 10, VARIABLETYPE_FLOAT, \FritzBox\Presentation::Decibel, false, 8);
+        $this->setIPSVariable(\FritzBox\DSLInterface\Variables::UpstreamAttenuation, 'Upstream attenuation', (int) $Result['NewUpstreamAttenuation'] / 10, VARIABLETYPE_FLOAT, \FritzBox\Presentation::Decibel, false, 9);
 
         // Fehlerzähler sind optional, Fehler nur im Debug
         $Stats = @$this->GetStatisticsTotal();

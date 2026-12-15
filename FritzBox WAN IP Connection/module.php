@@ -104,7 +104,7 @@ class FritzBoxWANIPConnection extends FritzBoxModulBase
         if (IPS_GetKernelRunlevel() != KR_READY) {
             return;
         }
-        $this->RegisterVariableInteger(\FritzBox\WANIPConnection\Variables::ConnectionAction, $this->Translate('Control connection'), $this->GetPresentation('FB.Connect', VARIABLETYPE_INTEGER, true), 0);
+        $this->RegisterVariableInteger(\FritzBox\WANIPConnection\Variables::ConnectionAction, $this->Translate('Control connection'), $this->GetPresentation(\FritzBox\Presentation::Connect, VARIABLETYPE_INTEGER, true), 0);
         $this->EnableAction(\FritzBox\WANIPConnection\Variables::ConnectionAction);
 
         $this->SetTimerInterval(\FritzBox\Base\Timer::RefreshInfo, $this->ReadPropertyInteger(\FritzBox\Base\Property::RefreshInterval) * 1000);
@@ -342,7 +342,7 @@ class FritzBoxWANIPConnection extends FritzBoxModulBase
         $this->SendDebug('Event', \FritzBox\DebugMask::Values($Event), 0);
         $Update = array_key_exists('ExternalIPAddress', $Event) || array_key_exists('ExternalIPv6Address', $Event);
         if (array_key_exists('ConnectionStatus', $Event)) {
-            $this->setIPSVariable(\FritzBox\WANIPConnection\Variables::ConnectionStatus, 'IP connection status', ($Event['ConnectionStatus'] == 'Connected'), VARIABLETYPE_BOOLEAN, 'FB.ConnectionStatus', false, 1);
+            $this->setIPSVariable(\FritzBox\WANIPConnection\Variables::ConnectionStatus, 'IP connection status', ($Event['ConnectionStatus'] == 'Connected'), VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::ConnectionStatus, false, 1);
             $Update = $Update || ($Event['ConnectionStatus'] == 'Connected');
         }
         if ($Update) {
@@ -454,7 +454,7 @@ class FritzBoxWANIPConnection extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\WANIPConnection\Variables::ConnectionStatus, 'IP connection status', ($result['NewConnectionStatus'] == 'Connected'), VARIABLETYPE_BOOLEAN, 'FB.ConnectionStatus', false, 1);
+        $this->setIPSVariable(\FritzBox\WANIPConnection\Variables::ConnectionStatus, 'IP connection status', ($result['NewConnectionStatus'] == 'Connected'), VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::ConnectionStatus, false, 1);
         $this->setIPSVariable(\FritzBox\WANIPConnection\Variables::UptimeRAW, 'Connection duration in seconds', (int) $result['NewUptime'], VARIABLETYPE_INTEGER, '', false, 2);
         $this->setIPSVariable(\FritzBox\WANIPConnection\Variables::Uptime, 'Connection duration', $this->ConvertRunTime((int) $result['NewUptime']), VARIABLETYPE_STRING, '', false, 3);
 

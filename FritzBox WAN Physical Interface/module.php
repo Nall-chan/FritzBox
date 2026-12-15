@@ -238,8 +238,8 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::WANAccessType, 'WAN Access type', (string) $result['NewWANAccessType'], VARIABLETYPE_STRING, 'FB.AccessType', true);
-        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::PhysicalLinkStatus, 'Physical Link Status', (string) $result['NewPhysicalLinkStatus'], VARIABLETYPE_STRING, 'FB.PhysicalLinkStatus');
+        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::WANAccessType, 'WAN Access type', (string) $result['NewWANAccessType'], VARIABLETYPE_STRING, \FritzBox\Presentation::AccessType, true);
+        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::PhysicalLinkStatus, 'Physical Link Status', (string) $result['NewPhysicalLinkStatus'], VARIABLETYPE_STRING, \FritzBox\Presentation::PhysicalLinkStatus);
         $this->UpdateMaxBitRates(intdiv((int) $result['NewLayer1DownstreamMaxBitRate'], 1000), intdiv((int) $result['NewLayer1UpstreamMaxBitRate'], 1000));
         $this->UpdateFallbackInfo();
         $this->PushTile();
@@ -259,10 +259,10 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
         $Up = \FritzBox\OnlineMonitor::MaxKBitRate($Groups, 'maxUp') ?: $Layer1Up;
         $Down = \FritzBox\OnlineMonitor::MaxKBitRate($Groups, 'maxDown') ?: $Layer1Down;
         if ($Up !== null) {
-            $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::UpstreamMaxBitRate, 'Upstream Max kBitrate', $Up, VARIABLETYPE_INTEGER, 'FB.kBit');
+            $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::UpstreamMaxBitRate, 'Upstream Max kBitrate', $Up, VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit);
         }
         if ($Down !== null) {
-            $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::DownstreamMaxBitRate, 'Downstream Max kBitrate', $Down, VARIABLETYPE_INTEGER, 'FB.kBit');
+            $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::DownstreamMaxBitRate, 'Downstream Max kBitrate', $Down, VARIABLETYPE_INTEGER, \FritzBox\Presentation::BitRateKbit);
         }
     }
 
@@ -281,7 +281,7 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
             $this->SendDebug('Fallback', 'not supported', 0);
             return;
         }
-        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::FallbackActive, 'Fallback active', (int) ($Result['NewX_AVM-DE_FallbackActive'] ?? 0) == 1, VARIABLETYPE_BOOLEAN, '~Switch');
+        $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::FallbackActive, 'Fallback active', (int) ($Result['NewX_AVM-DE_FallbackActive'] ?? 0) == 1, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff);
         $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::PrimaryAccess, 'Primary access', (string) ($Result['NewX_AVM-DE_PrimaryAccess'] ?? ''), VARIABLETYPE_STRING);
         $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::SecondaryAccess, 'Secondary access', (string) ($Result['NewX_AVM-DE_SecondaryAccess'] ?? ''), VARIABLETYPE_STRING);
     }
@@ -324,16 +324,16 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
             $Down = $Group['down'][0] ?? 0;
             $Up = $Group['up'][0] ?? 0;
             if ($this->ReadPropertyBoolean(\FritzBox\WANPhysicalInterface\Property::RateVariables)) {
-                $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::RateDownstream, 'Download rate', $Down * 8 / 1e6, VARIABLETYPE_FLOAT, 'FB.MBits.Float');
-                $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::RateUpstream, 'Upload rate', $Up * 8 / 1e6, VARIABLETYPE_FLOAT, 'FB.MBits.Float');
+                $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::RateDownstream, 'Download rate', $Down * 8 / 1e6, VARIABLETYPE_FLOAT, \FritzBox\Presentation::BitRateMbit);
+                $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::RateUpstream, 'Upload rate', $Up * 8 / 1e6, VARIABLETYPE_FLOAT, \FritzBox\Presentation::BitRateMbit);
             }
             // Ohne Maximalwert (z.B. Ethernet ohne eingestellte Rate) keine Auslastung, Variablen behalten ihren Wert
             if ($this->ReadPropertyBoolean(\FritzBox\WANPhysicalInterface\Property::LoadVariables)) {
                 if ($Group['maxDown'] > 0) {
-                    $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::LoadDownstream, 'Load download', min(100, $Down * 100 / $Group['maxDown']), VARIABLETYPE_FLOAT, 'FB.Speed');
+                    $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::LoadDownstream, 'Load download', min(100, $Down * 100 / $Group['maxDown']), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Load);
                 }
                 if ($Group['maxUp'] > 0) {
-                    $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::LoadUpstream, 'Load upload', min(100, $Up * 100 / $Group['maxUp']), VARIABLETYPE_FLOAT, 'FB.Speed');
+                    $this->setIPSVariable(\FritzBox\WANPhysicalInterface\Variables::LoadUpstream, 'Load upload', min(100, $Up * 100 / $Group['maxUp']), VARIABLETYPE_FLOAT, \FritzBox\Presentation::Load);
                 }
             }
         }
@@ -358,7 +358,7 @@ class FritzBoxWANPhysicalInterface extends FritzBoxModulBase
             if (($Bytes === false) || ((int) $Bytes == 0)) {
                 continue;
             }
-            $this->setIPSVariable($Ident, $Name, (int) $Bytes / 1024 / 1024 / 1024, VARIABLETYPE_FLOAT, 'FB.GByte');
+            $this->setIPSVariable($Ident, $Name, (int) $Bytes / 1024 / 1024 / 1024, VARIABLETYPE_FLOAT, \FritzBox\Presentation::DataGB);
         }
     }
 }

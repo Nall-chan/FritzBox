@@ -153,17 +153,17 @@ class FritzBoxDynDns extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\DynDNS\Variables::Enable, 'Remote access active', (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch', true, 1);
+        $this->setIPSVariable(\FritzBox\DynDNS\Variables::Enable, 'Remote access active', (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true, 1);
 
         $result = $this->GetDDNSInfo();
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\DynDNS\Variables::EnableDDNS, 'DynDns active', (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, '~Switch', false, 2);
+        $this->setIPSVariable(\FritzBox\DynDNS\Variables::EnableDDNS, 'DynDns active', (bool) $result['NewEnabled'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, 2);
         $this->setIPSVariable(\FritzBox\DynDNS\Variables::ProviderName, 'Provider', (string) $result['NewProviderName'], VARIABLETYPE_STRING, '', false, 3);
         $this->setIPSVariable(\FritzBox\DynDNS\Variables::Domain, 'Domain', (string) $result['NewDomain'], VARIABLETYPE_STRING, '', false, 4);
-        $this->setIPSVariable(\FritzBox\DynDNS\Variables::IPv4State, 'IPv4 State', (string) $result['NewStatusIPv4'], VARIABLETYPE_STRING, 'FB.DynDnyState', false, 5);
-        $this->setIPSVariable(\FritzBox\DynDNS\Variables::IPv6State, 'IPv6 State', (string) $result['NewStatusIPv6'], VARIABLETYPE_STRING, 'FB.DynDnyState', false, 6);
+        $this->setIPSVariable(\FritzBox\DynDNS\Variables::IPv4State, 'IPv4 State', (string) $result['NewStatusIPv4'], VARIABLETYPE_STRING, \FritzBox\Presentation::DynDNSState, false, 5);
+        $this->setIPSVariable(\FritzBox\DynDNS\Variables::IPv6State, 'IPv6 State', (string) $result['NewStatusIPv6'], VARIABLETYPE_STRING, \FritzBox\Presentation::DynDNSState, false, 6);
         return true;
     }
 }

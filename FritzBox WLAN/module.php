@@ -124,12 +124,12 @@ class FritzBoxWLAN extends FritzBoxModulBase
             \FritzBox\WLAN\Variables::Signal => $this->ReadPropertyBoolean(\FritzBox\WLAN\Property::SignalVariables)
         ]);
         if ($this->ReadPropertyBoolean(\FritzBox\WLAN\Property::HostAsTable)) {
-            $this->RegisterVariableString(\FritzBox\WLAN\Variables::HostTable, $this->Translate('Host Table'), $this->GetPresentation('~HTMLBox', VARIABLETYPE_STRING), -1);
+            $this->RegisterVariableString(\FritzBox\WLAN\Variables::HostTable, $this->Translate('Host Table'), $this->GetPresentation(\FritzBox\Presentation::HTMLBox, VARIABLETYPE_STRING), -1);
         } else {
             $this->UnregisterVariable(\FritzBox\WLAN\Variables::HostTable);
         }
         // IPSModuleStrict: RegisterVariable* liefert bool, die ID kommt über GetIDForIdent
-        $this->RegisterVariableBoolean(\FritzBox\WLAN\Variables::X_AVM_DE_APEnabled, $this->Translate('WLAN state'), $this->GetPresentation('~Switch', VARIABLETYPE_BOOLEAN, true), -11);
+        $this->RegisterVariableBoolean(\FritzBox\WLAN\Variables::X_AVM_DE_APEnabled, $this->Translate('WLAN state'), $this->GetPresentation(\FritzBox\Presentation::OnOff, VARIABLETYPE_BOOLEAN, true), -11);
         $this->APEnabledId = (int) $this->GetIDForIdent(\FritzBox\WLAN\Variables::X_AVM_DE_APEnabled);
         $this->EnableAction(\FritzBox\WLAN\Variables::X_AVM_DE_APEnabled);
         $this->UnregisterMessage($this->APEnabledId, VM_UPDATE);
@@ -366,7 +366,7 @@ class FritzBoxWLAN extends FritzBoxModulBase
                     $Used = $this->ReadPropertyBoolean(\FritzBox\WLAN\Property::AutoAddHostVariables);
                 }
                 if ($Used) {
-                    $this->setIPSVariable($Ident, $Hostname, true, VARIABLETYPE_BOOLEAN, '~Switch', false);
+                    $this->setIPSVariable($Ident, $Hostname, true, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false);
                     $VarId = $this->GetIDForIdent($Ident);
                     $ChildsNew[] = $VarId;
                     if ($Rename && (IPS_GetName($VarId) != $Hostname)) {
@@ -398,7 +398,7 @@ class FritzBoxWLAN extends FritzBoxModulBase
                             }
                         }
                         // über setIPSVariable, damit auch Hosts, die offline sind, die Darstellung erhalten
-                        $this->setIPSVariable($Ident, IPS_GetName($VarId), false, VARIABLETYPE_BOOLEAN, '~Switch', false);
+                        $this->setIPSVariable($Ident, IPS_GetName($VarId), false, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false);
                         $this->SetHostInfoVariables($Ident, IPS_GetName($VarId), 0, 0);
                     }
                 }
@@ -924,8 +924,8 @@ class FritzBoxWLAN extends FritzBoxModulBase
     private function SetHostInfoVariables(string $HostIdent, string $HostName, int $Speed, int $Signal): void
     {
         $Rename = $this->ReadPropertyBoolean(\FritzBox\WLAN\Property::RenameHostVariables);
-        $this->SetDeviceInfoVariable($this->ReadPropertyBoolean(\FritzBox\WLAN\Property::SpeedVariables), \FritzBox\WLAN\Variables::Speed, $HostIdent, $HostName . ' - ' . $this->Translate('Speed'), $Speed, VARIABLETYPE_INTEGER, 'FB.MBits', $Rename);
-        $this->SetDeviceInfoVariable($this->ReadPropertyBoolean(\FritzBox\WLAN\Property::SignalVariables), \FritzBox\WLAN\Variables::Signal, $HostIdent, $HostName . ' - ' . $this->Translate('Signalstrength'), $Signal, VARIABLETYPE_INTEGER, '~Intensity.100', $Rename);
+        $this->SetDeviceInfoVariable($this->ReadPropertyBoolean(\FritzBox\WLAN\Property::SpeedVariables), \FritzBox\WLAN\Variables::Speed, $HostIdent, $HostName . ' - ' . $this->Translate('Speed'), $Speed, VARIABLETYPE_INTEGER, \FritzBox\Presentation::LinkSpeed, $Rename);
+        $this->SetDeviceInfoVariable($this->ReadPropertyBoolean(\FritzBox\WLAN\Property::SignalVariables), \FritzBox\WLAN\Variables::Signal, $HostIdent, $HostName . ' - ' . $this->Translate('Signalstrength'), $Signal, VARIABLETYPE_INTEGER, \FritzBox\Presentation::Percent, $Rename);
     }
 
     /**
@@ -1156,7 +1156,7 @@ class FritzBoxWLAN extends FritzBoxModulBase
             return false;
         }
         $this->Channel = (int) $resultState['NewChannel'];
-        $this->setIPSVariable(\FritzBox\WLAN\Variables::X_AVM_DE_APEnabled, 'WLAN state', (int) $resultState['NewEnable'] !== 0, VARIABLETYPE_BOOLEAN, '~Switch', true, -11);
+        $this->setIPSVariable(\FritzBox\WLAN\Variables::X_AVM_DE_APEnabled, 'WLAN state', (int) $resultState['NewEnable'] !== 0, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true, -11);
         $this->setIPSVariable(\FritzBox\WLAN\Variables::SSID, 'SSID Name', (string) $resultState['NewSSID'], VARIABLETYPE_STRING, '', false, -10);
         if ($this->ReadPropertyBoolean(\FritzBox\WLAN\Property::InfoVariables)) {
             $result = $this->GetWLANExtInfo();
@@ -1165,11 +1165,11 @@ class FritzBoxWLAN extends FritzBoxModulBase
             }
             $this->APisGuest = ((string) $result['NewX_AVM-DE_APType'] == 'guest');
             if ((string) $result['NewX_AVM-DE_APType'] == 'guest') {
-                $this->setIPSVariable(\FritzBox\WLAN\Variables::TimeoutActive, 'Timeout active', $result['NewX_AVM-DE_TimeoutActive'], VARIABLETYPE_BOOLEAN, '~Switch', false, -7);
+                $this->setIPSVariable(\FritzBox\WLAN\Variables::TimeoutActive, 'Timeout active', $result['NewX_AVM-DE_TimeoutActive'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, -7);
                 $this->setIPSVariable(\FritzBox\WLAN\Variables::TimeRemainRaw, 'Remain time in minutes', (int) $result['NewX_AVM-DE_TimeRemain'], VARIABLETYPE_INTEGER, '', false, -6);
                 $this->setIPSVariable(\FritzBox\WLAN\Variables::TimeRemain, 'Remain time', $this->ConvertRuntime(((int) $result['NewX_AVM-DE_TimeRemain']) * 60), VARIABLETYPE_STRING, '', false, -5);
-                $this->setIPSVariable(\FritzBox\WLAN\Variables::OffTime, 'Scheduled shutdown', time() + ((int) $result['NewX_AVM-DE_TimeRemain'] * 60), VARIABLETYPE_INTEGER, '~UnixTimestamp', false, -4);
-                $this->setIPSVariable(\FritzBox\WLAN\Variables::ForcedOff, 'No shutdown when guest is active', $result['NewX_AVM-DE_NoForcedOff'], VARIABLETYPE_BOOLEAN, '~Switch', false, -3);
+                $this->setIPSVariable(\FritzBox\WLAN\Variables::OffTime, 'Scheduled shutdown', time() + ((int) $result['NewX_AVM-DE_TimeRemain'] * 60), VARIABLETYPE_INTEGER, \FritzBox\Presentation::Timestamp, false, -4);
+                $this->setIPSVariable(\FritzBox\WLAN\Variables::ForcedOff, 'No shutdown when guest is active', $result['NewX_AVM-DE_NoForcedOff'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false, -3);
             }
         }
         $useVariable = $this->ReadPropertyBoolean(\FritzBox\WLAN\Property::ShowWLanKeyAsVariable);

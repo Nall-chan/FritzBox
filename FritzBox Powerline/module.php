@@ -188,7 +188,7 @@ class FritzBoxPowerline extends FritzBoxModulBase
             }
             $Ident = $this->ConvertIdent($Result['NewMACAddress']);
             $Name = $Result['NewName'];
-            $this->setIPSVariable($Ident, $Name, (int) $Result['NewActive'] > 0, VARIABLETYPE_BOOLEAN, '~Switch', false);
+            $this->setIPSVariable($Ident, $Name, (int) $Result['NewActive'] > 0, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, false);
             $VarId = $this->GetIDForIdent($Ident);
             if ($Rename && (IPS_GetName($VarId) != $Name)) {
                 IPS_SetName($VarId, $Name);

@@ -109,10 +109,10 @@ Die Statusvariablen werden automatisch angelegt. Das Löschen einzelner kann zu 
 | Ident                                    | Darstellung | Einstellungen |
 | ---------------------------------------- | ----------- | ------------- |
 | WANAccessType                            | Aufzählung  | `DSL`, `Ethernet` = Netzwerk, `X_AVM-DE_Fiber` = Glasfaser, `X_AVM-DE_Cable` = Kabelanschluss, `X_AVM-DE_LTE` = LTE, `X_AVM-DE_UMTS` = UMTS, `unknown` = unbekannt |
-| UpstreamMaxBitRate, DownstreamMaxBitRate | Wertanzeige | Suffix ` kBit/s` |
-| RateDownstream, RateUpstream             | Wertanzeige | Suffix ` Mbit/s`, 2 Nachkommastellen |
-| LoadDownstream, LoadUpstream             | Wertanzeige | Suffix `%`, 2 Nachkommastellen, 0 bis 100 |
-| TotalReceived, TotalSent                 | Wertanzeige | Suffix ` GB`, 2 Nachkommastellen |
+| UpstreamMaxBitRate, DownstreamMaxBitRate | Wertanzeige | Je nach Wert kbit/s, Mbit/s oder Gbit/s (gespeichert in kbit/s) |
+| RateDownstream, RateUpstream             | Wertanzeige | Je nach Wert kbit/s, Mbit/s oder Gbit/s (gespeichert in Mbit/s) |
+| LoadDownstream, LoadUpstream             | Wertanzeige | Suffix ` %`, 2 Nachkommastellen, 0 bis 100 |
+| TotalReceived, TotalSent                 | Wertanzeige | Je nach Wert MB, GB oder TB (gespeichert in GB) |
 | FallbackActive                           | Wertanzeige | `An`/`Aus` |
 
 `Status der physischen Verbindung` ist eine Aufzählung: `Up` = Verbunden (grün), `Down` = Getrennt (rot), `Initializing` = Initialisieren, `Unavailable` = Nicht verfügbar.  
@@ -137,7 +137,7 @@ Die Kachel folgt der Auswahl der Variablen: ohne `Variablen für aktuelle Raten`
 Ob die Kachel oder die Liste der Variablen erscheint, wird in der Kachel-Visualisierung je Kachel eingestellt. Die Kachel passt sich ihrer Größe an und übernimmt die Farben des Designs der Visualisierung. Die maximierte Kachel benötigt Symcon ab 9.1.  
 
 Die Instanz wird als Kachel in der Darstellung `Liste` angezeigt. Das Bild zeigt die maximierte Kachel mit allen Variablen.  
-`WAN Zugangsart` wird als Auswahl dargestellt und kann in der Kachel geändert werden. Die übrigen Variablen werden als Text bzw. Bitrate in kBit/s dargestellt.  
+`WAN Zugangsart` wird als Auswahl dargestellt und kann in der Kachel geändert werden. Die übrigen Variablen werden als Text bzw. Zahl mit passender Einheit dargestellt.  
 
 > [!WARNING]
 > Eine falsche Zugangsart unterbricht die Internetverbindung.

@@ -111,11 +111,11 @@ class FritzBoxNASStorage extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\NASStorage\Variables::SMBEnable, 'SMB server', (bool) $result['NewSMBEnable'], VARIABLETYPE_BOOLEAN, '~Switch', true);
-        $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPEnable, 'FTP server', (bool) $result['NewFTPEnable'], VARIABLETYPE_BOOLEAN, '~Switch', true);
+        $this->setIPSVariable(\FritzBox\NASStorage\Variables::SMBEnable, 'SMB server', (bool) $result['NewSMBEnable'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
+        $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPEnable, 'FTP server', (bool) $result['NewFTPEnable'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
         $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPStatus, 'FTP server state', (string) $result['NewFTPStatus'], VARIABLETYPE_STRING);
-        $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPWANEnable, 'WAN FTP server', (bool) $result['NewFTPWANEnable'], VARIABLETYPE_BOOLEAN, '~Switch', true);
-        $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPWANSSLOnly, 'WAN FTP SSL only', (bool) $result['NewFTPWANSSLOnly'], VARIABLETYPE_BOOLEAN, '~Switch', true);
+        $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPWANEnable, 'WAN FTP server', (bool) $result['NewFTPWANEnable'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
+        $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPWANSSLOnly, 'WAN FTP SSL only', (bool) $result['NewFTPWANSSLOnly'], VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
         $this->setIPSVariable(\FritzBox\NASStorage\Variables::FTPWANPort, 'WAN FTP Port', (int) $result['NewFTPWANPort'], VARIABLETYPE_INTEGER);
         return true;
     }

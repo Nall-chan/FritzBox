@@ -114,7 +114,7 @@ class FritzBoxTelephony extends FritzBoxModulBase
         $this->SetTimerInterval(\FritzBox\Telephony\Timer::RefreshPhonebook, $this->ReadPropertyInteger(\FritzBox\Telephony\Property::RefreshIntervalPhonebook) * 60000);
 
         if ($this->ReadPropertyBoolean(\FritzBox\Telephony\Property::CallLogAsVariable)) {
-            $this->RegisterVariableString(\FritzBox\Telephony\Variables::CallLog, $this->Translate('Call log'), $this->GetPresentation('~HTMLBox', VARIABLETYPE_STRING), -1);
+            $this->RegisterVariableString(\FritzBox\Telephony\Variables::CallLog, $this->Translate('Call log'), $this->GetPresentation(\FritzBox\Presentation::HTMLBox, VARIABLETYPE_STRING), -1);
         } else {
             $this->UnregisterVariable(\FritzBox\Telephony\Variables::CallLog);
         }
@@ -1107,7 +1107,7 @@ class FritzBoxTelephony extends FritzBoxModulBase
                     break;
             }
             $this->SendDebug('CallBarringName:' . $Index, $Name, 0);
-            $this->setIPSVariable($Ident, $Name, $Value, VARIABLETYPE_BOOLEAN, '~Switch');
+            $this->setIPSVariable($Ident, $Name, $Value, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff);
         }
 
         $DeflectionItems = $DeflectionList->xpath("//Item[DeflectionToNumber !='']");
@@ -1191,7 +1191,7 @@ class FritzBoxTelephony extends FritzBoxModulBase
                     break;
             }
             $this->SendDebug('DeflectionName:' . $Index, $Name, 0);
-            $this->setIPSVariable($Ident, $Name, $Value, VARIABLETYPE_BOOLEAN, '~Switch', true);
+            $this->setIPSVariable($Ident, $Name, $Value, VARIABLETYPE_BOOLEAN, \FritzBox\Presentation::OnOff, true);
         }
         return $Result;
     }

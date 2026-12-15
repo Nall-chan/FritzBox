@@ -67,7 +67,7 @@ class FritzBoxFirmwareInfo extends FritzBoxModulBase
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::AutoUpdateMode, 'Autoupdate Mode', $Mode, VARIABLETYPE_STRING, 'FB.AutoUpdateMode', true);
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::AutoUpdateMode, 'Autoupdate Mode', $Mode, VARIABLETYPE_STRING, \FritzBox\Presentation::AutoUpdateMode, true);
         return true;
     }
 
@@ -123,19 +123,19 @@ class FritzBoxFirmwareInfo extends FritzBoxModulBase
         if ($Timestamp < 6900) {
             $Timestamp = 0;
         }
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::WarrantyDate, 'Warranty Date', $Timestamp, VARIABLETYPE_INTEGER, '~UnixTimestampDate');
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::UpdateState, 'Update State', (string) $result['NewX_AVM-DE_UpdateState'], VARIABLETYPE_STRING, 'FB.UpdateState');
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::BuildType, 'Build Type', (string) $result['NewX_AVM-DE_BuildType'], VARIABLETYPE_STRING, 'FB.BuildType');
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::WarrantyDate, 'Warranty Date', $Timestamp, VARIABLETYPE_INTEGER, \FritzBox\Presentation::Date);
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::UpdateState, 'Update State', (string) $result['NewX_AVM-DE_UpdateState'], VARIABLETYPE_STRING, \FritzBox\Presentation::UpdateState);
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::BuildType, 'Build Type', (string) $result['NewX_AVM-DE_BuildType'], VARIABLETYPE_STRING, \FritzBox\Presentation::BuildType);
         $result = $this->GetInfoEx();
         if ($result === false) {
             return false;
         }
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::AutoUpdateMode, 'Autoupdate Mode', (string) $result['NewX_AVM-DE_AutoUpdateMode'], VARIABLETYPE_STRING, 'FB.AutoUpdateMode', true);
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::AutoUpdateMode, 'Autoupdate Mode', (string) $result['NewX_AVM-DE_AutoUpdateMode'], VARIABLETYPE_STRING, \FritzBox\Presentation::AutoUpdateMode, true);
         $VarTime = new DateTime((string) $result['NewX_AVM-DE_UpdateTime']);
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::UpdateTime, 'Update Time', $VarTime->getTimestamp(), VARIABLETYPE_INTEGER, '~UnixTimestamp');
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::UpdateTime, 'Update Time', $VarTime->getTimestamp(), VARIABLETYPE_INTEGER, \FritzBox\Presentation::Timestamp);
         $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::LastFwVersion, 'Last Firmware Version', (string) $result['NewX_AVM-DE_LastFwVersion'], VARIABLETYPE_STRING);
         $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::CurrentFwVersion, 'Current Firmware Version', (string) $result['NewX_AVM-DE_CurrentFwVersion'], VARIABLETYPE_STRING);
-        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::UpdateSuccessful, 'Update Successful', (string) $result['NewX_AVM-DE_UpdateSuccessful'], VARIABLETYPE_STRING, 'FB.UpdateSuccessful');
+        $this->setIPSVariable(\FritzBox\FirmwareInfo\Variables::UpdateSuccessful, 'Update Successful', (string) $result['NewX_AVM-DE_UpdateSuccessful'], VARIABLETYPE_STRING, \FritzBox\Presentation::UpdateSuccessful);
         return true;
     }
 }
