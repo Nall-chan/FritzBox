@@ -173,8 +173,8 @@ Für das Discovery werden Pakete über die Multicast-Adresse `239.255.255.250` a
 - **FritzBox UPnP MediaServer** ([Dokumentation](FritzBox%20UPnP%20MediaServer/))  
     Auslesen und steuern der UPnP/DLA Funktionen.  
 
-- **FritzBox allgemeine WAN-Schnittstelle** ([Dokumentation](FritzBox%20WAN%20Common%20Interface/))  
-    Auslesen der aktuell genutzten WAN Verbindung.  
+- **FritzBox allgemeine WAN-Schnittstelle (abgekündigt)** ([Dokumentation](FritzBox%20WAN%20Common%20Interface/))  
+    Auslesen der aktuell genutzten WAN Verbindung. Ersatz: [FritzBox physikalische WAN-Schnittstelle](FritzBox%20WAN%20Physical%20Interface/) und [FritzBox WAN IP-Verbindung](FritzBox%20WAN%20IP%20Connection/).  
 
 - **FritzBox DSL-Verbindung** ([Dokumentation](FritzBox%20WAN%20DSL%20Link/))  
     Status der DSL Verbindung.  
@@ -250,6 +250,10 @@ Für das Discovery werden Pakete über die Multicast-Adresse `239.255.255.250` a
 
 ### 2. Changelog
 
+**Version 1.03:**  
+
+- FritzBox WAN Common Interface (allgemeine WAN-Schnittstelle): Die Instanzkonfiguration weist jetzt darauf hin, dass dieses Modul abgekündigt ist, und nennt den Ersatz. Vorhandene Instanzen arbeiten weiter.  
+
 **Version 1.02:**  
 
 - Bitraten, Datenmengen und Energie wechseln in der Kachel-Visualisierung automatisch die Einheit, z.B. `1,15 Gbit/s` statt `1150000 kBit/s`. Die gespeicherten Werte sind unverändert, Skripte und Archive sind nicht betroffen. Das klassische WebFront rechnet nicht um und zeigt weiterhin die Einheit des gespeicherten Wertes.  
@@ -259,7 +263,7 @@ Für das Discovery werden Pakete über die Multicast-Adresse `239.255.255.250` a
 
 **Version 1.01:**  
 
-- FritzBox WAN Physical Interface: `Upstream Max kBitrate` und `Downstream Max kBitrate` zeigen jetzt die nutzbare Rate wie die Übersicht der FritzBox. Bei DSL waren die Werte bisher zu hoch.  
+- FritzBox WAN Physical Interface: `Upstream Max kBitrate` und `Downstream Max kBitrate` zeigen jetzt die nutzbare Rate wie die Übersicht der FritzBox. Bei DSL waren die Werte bisher zu hoch. Die Leitungskapazität bei DSL steht in der Instanz FritzBox DSL-Schnittstelle (`Downstream maximale Rate` und `Upstream maximale Rate`).  
 
 **Version 1.00:**  
 

@@ -1,6 +1,13 @@
 {
     "elements": [
         {
+            "name": "Deprecated",
+            "type": "Label",
+            "caption": "This module is deprecated and will not be developed any further. Please use instances of the types “WAN Physical Interface” (rates, load, data volumes) and “WAN IP Connection” (DNS servers). The line capacity of a DSL connection is provided by instances of the type “DSL Interface”.",
+            "bold": true,
+            "color": 16711680
+        },
+        {
             "name": "Index",
             "type": "Select",
             "caption": "Service",

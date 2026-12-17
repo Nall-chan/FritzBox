@@ -140,7 +140,12 @@ class FritzBoxWANCommonInterface extends FritzBoxModulBase
             $HasIGD2 = \FritzBox\IOResult::Decode($Ret);
             $this->SendDebug('Use IGD2', $HasIGD2, 0);
             if (!$HasIGD2) {
-                unset($Form['elements'][0]['options'][2]);
+                foreach ($Form['elements'] as &$Element) {
+                    if (($Element['name'] ?? '') == \FritzBox\Base\Property::Index) {
+                        unset($Element['options'][2]);
+                    }
+                }
+                unset($Element);
             }
         }
         $this->SendDebug('FORM', json_encode($Form), 0);
