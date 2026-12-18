@@ -636,8 +636,24 @@ class FritzBoxIO extends IPSModuleStrict
         return '';
     }
 
+    /**
+     * Ermittelt die Art der WAN-Verbindung (PPP oder IP).
+     * Geräte ohne den Dienst Layer3Forwarding (z.B. manche Repeater) werden nicht abgefragt.
+     *
+     * @param mixed $HttpCode HTTP-Code der Abfrage
+     *
+     * @return bool false, wenn die Abfrage fehlgeschlagen ist.
+     */
     private function getWANConnectionTyp(&$HttpCode): bool
     {
+        $ServiceType = 'urn:dslforum-org:service:Layer3Forwarding:1';
+        $Description = @file_get_contents(IPS_GetKernelDir() . 'FritzBoxTemp/' . $this->InstanceID . '/tr64desc.xml');
+        // Ohne lesbare Beschreibung wird wie bisher abgefragt.
+        if (($Description !== false) && !\FritzBox\DeviceDescription::HasService($Description, $ServiceType)) {
+            $this->SendDebug('Service not available', $ServiceType, 0);
+            $this->WriteAttributeBoolean(\FritzBox\IO\Attribute::UsePPP, false);
+            return true;
+        }
         $result = $this->CallSoapAction(
             $HttpCode,
             'urn:dslforum-org:service:Layer3Forwarding:1',

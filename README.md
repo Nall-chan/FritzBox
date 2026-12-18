@@ -250,6 +250,10 @@ Für das Discovery werden Pakete über die Multicast-Adresse `239.255.255.250` a
 
 ### 2. Changelog
 
+**Version 1.04:**  
+
+- FritzBox IO: Geräte ohne den Dienst `Layer3Forwarding` (z.B. manche FRITZ!Repeater) lassen sich jetzt verbinden. Bisher blieb die Instanz mit dem Fehler `Invalid Action` getrennt. Die Variable `Verbindungsart` gibt es bei diesen Geräten nicht.  
+
 **Version 1.03:**  
 
 - FritzBox WAN Common Interface (allgemeine WAN-Schnittstelle): Die Instanzkonfiguration weist jetzt darauf hin, dass dieses Modul abgekündigt ist, und nennt den Ersatz. Vorhandene Instanzen arbeiten weiter.  

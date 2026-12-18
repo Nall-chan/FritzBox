@@ -95,6 +95,26 @@ class Store
 }
 
 /**
+ * Auswertung der Gerätebeschreibung (z.B. tr64desc.xml).
+ */
+class DeviceDescription
+{
+    /**
+     * Prüft, ob die Gerätebeschreibung einen Dienst enthält.
+     * Nicht jedes Gerät hat alle Dienste (z.B. Repeater ohne Layer3Forwarding).
+     *
+     * @param string $Xml         Inhalt der Gerätebeschreibung
+     * @param string $ServiceType Diensttyp, z.B. urn:dslforum-org:service:Layer3Forwarding:1
+     *
+     * @return bool
+     */
+    public static function HasService(string $Xml, string $ServiceType): bool
+    {
+        return preg_match('/<serviceType>\s*' . preg_quote($ServiceType, '/') . '\s*<\/serviceType>/i', $Xml) === 1;
+    }
+}
+
+/**
  * Maskiert Zugangsdaten und Schlüssel in Debug-Ausgaben.
  * Leere Werte bleiben sichtbar, damit erkennbar ist, ob ein Wert gesetzt ist.
  */
